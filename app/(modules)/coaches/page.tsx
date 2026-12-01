@@ -12,11 +12,11 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { IconPencil, IconTrash } from '@tabler/icons-react';
+import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/date-picker';
-import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MultiSelect } from '@/components/multi-select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -31,41 +31,118 @@ interface Branch {
     name: string;
 }
 
+interface Sport {
+    id: number;
+    name: string;
+}
+
+interface CoachLicense {
+    id: number;
+    sport_id: number;
+    sport_name: string | null;
+    license_type: string | null;
+    license_number: string | null;
+    license_expiry_date: string | null;
+    is_expired: boolean;
+}
+
 interface Coach {
     id: number;
     name: string;
     birth_date: string | null;
     description: string | null;
     photo: string | null;
+    /** True if the coach holds at least one license (kept in sync by the server). */
     has_license: boolean;
+    /** Old single-license fields. Only used to prefill the form for coaches that have no per-sport license yet. */
     license_number: string | null;
     license_type: string | null;
     license_expiry_date: string | null;
+    licenses: CoachLicense[];
     branch_ids: number[];
     branches: Branch[];
+}
+
+/** One editable license row in the form. `sport_id` is '' until a sport is chosen. */
+interface LicenseRow {
+    key: string;
+    sport_id: string;
+    license_type: string;
+    license_number: string;
+    license_expiry_date: string;
+    /** Prefilled from the old license fields; the admin still has to choose the sport. */
+    from_legacy: boolean;
 }
 
 interface CoachForm {
     birth_date: string;
     description: string;
     photo: File | null;
-    has_license: boolean;
-    license_number: string;
-    license_type: string;
-    license_expiry_date: string;
     branch_ids: string[];
+    licenses: LicenseRow[];
 }
 
 const defaultForm: CoachForm = {
     birth_date: '',
     description: '',
     photo: null,
-    has_license: false,
-    license_number: '',
-    license_type: '',
-    license_expiry_date: '',
     branch_ids: [],
+    licenses: [],
 };
+
+let licenseRowCounter = 0;
+
+function newLicenseRow(values: Partial<LicenseRow> = {}): LicenseRow {
+    licenseRowCounter += 1;
+
+    return {
+        key: `license-row-${licenseRowCounter}`,
+        sport_id: '',
+        license_type: '',
+        license_number: '',
+        license_expiry_date: '',
+        from_legacy: false,
+        ...values,
+    };
+}
+
+/**
+ * Rows for the edit form. A coach that was marked as licensed before licenses were tracked per sport
+ * has no license rows yet, so the old type/number/expiry fill one row and the sport is left blank.
+ */
+function buildLicenseRows(coach: Coach): LicenseRow[] {
+    if (coach.licenses.length > 0) {
+        return coach.licenses.map((l) =>
+            newLicenseRow({
+                sport_id: String(l.sport_id),
+                license_type: l.license_type ?? '',
+                license_number: l.license_number ?? '',
+                license_expiry_date: l.license_expiry_date ?? '',
+            })
+        );
+    }
+
+    if (coach.has_license) {
+        return [
+            newLicenseRow({
+                license_type: coach.license_type ?? '',
+                license_number: coach.license_number ?? '',
+                license_expiry_date: coach.license_expiry_date ?? '',
+                from_legacy: true,
+            }),
+        ];
+    }
+
+    return [];
+}
+
+function formatDateValue(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
 
 export default function CoachesPage() {
 
@@ -73,6 +150,9 @@ export default function CoachesPage() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [coaches, setCoaches] = useState<Coach[]>([]);
     const [branches, setBranches] = useState<Branch[]>([]);
+    const [sports, setSports] = useState<Sport[]>([]);
+    // Licenses are only sent to the server once the admin changes them, so editing other fields never touches them.
+    const [licensesDirty, setLicensesDirty] = useState(false);
     const [formData, setFormData] = useState<CoachForm>(defaultForm);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [removePhoto, setRemovePhoto] = useState(false);
@@ -101,10 +181,21 @@ export default function CoachesPage() {
         }
     }, []);
 
+    const fetchSports = useCallback(async () => {
+        try {
+            const { data } = await apiRequest<Sport[]>('/admin/sport');
+            setSports([...(data ?? [])].sort((a, b) => a.name.localeCompare(b.name)));
+        } catch (error) {
+            console.error(error);
+            toast.error(getErrorMessage(error, 'Failed to fetch sports'));
+        }
+    }, []);
+
     useEffect(() => {
         fetchCoaches();
         fetchBranches();
-    }, [fetchCoaches, fetchBranches]);
+        fetchSports();
+    }, [fetchCoaches, fetchBranches, fetchSports]);
 
     useEffect(() => {
         if (!isDialogOpen) {
@@ -113,6 +204,7 @@ export default function CoachesPage() {
             setCurrentPhoto(null);
             setRemovePhoto(false);
             setEditId(null);
+            setLicensesDirty(false);
         }
     }, [isDialogOpen]);
 
@@ -124,20 +216,38 @@ export default function CoachesPage() {
             return;
         }
 
+        if (licensesDirty && formData.licenses.some((l) => !l.sport_id)) {
+            toast.error('Choose a sport for every license, or remove the empty license');
+            return;
+        }
+
         try {
             setIsLoading(true);
             const formDataToSend = new FormData();
             formDataToSend.append('_method', 'PUT');
             formDataToSend.append('birth_date', formData.birth_date);
             formDataToSend.append('description', formData.description);
-            formDataToSend.append('has_license', formData.has_license ? '1' : '0');
-            formDataToSend.append('license_number', formData.license_number);
-            formDataToSend.append('license_type', formData.license_type);
-            formDataToSend.append('license_expiry_date', formData.license_expiry_date);
 
             formData.branch_ids.forEach((id) => {
                 formDataToSend.append('branch_ids[]', id);
             });
+
+            // The whole license list replaces the old one on the server; an empty list removes all licenses.
+            if (licensesDirty) {
+                formDataToSend.append('sync_licenses', '1');
+                formData.licenses.forEach((license, index) => {
+                    formDataToSend.append(`licenses[${index}][sport_id]`, license.sport_id);
+                    if (license.license_type.trim()) {
+                        formDataToSend.append(`licenses[${index}][license_type]`, license.license_type.trim());
+                    }
+                    if (license.license_number.trim()) {
+                        formDataToSend.append(`licenses[${index}][license_number]`, license.license_number.trim());
+                    }
+                    if (license.license_expiry_date) {
+                        formDataToSend.append(`licenses[${index}][license_expiry_date]`, license.license_expiry_date);
+                    }
+                });
+            }
 
             if (removePhoto) {
                 formDataToSend.append('remove_photo', '1');
@@ -154,6 +264,7 @@ export default function CoachesPage() {
             setPhotoPreview(null);
             setCurrentPhoto(null);
             setRemovePhoto(false);
+            setLicensesDirty(false);
             toast.success('Coach updated successfully!');
         } catch (error) {
             console.error('Update coach error:', error);
@@ -195,26 +306,36 @@ export default function CoachesPage() {
 
     const handleDateChange = (date: Date | undefined) => {
         if (date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
             setFormData((prev) => ({
                 ...prev,
-                birth_date: `${year}-${month}-${day}`,
+                birth_date: formatDateValue(date),
             }));
         }
     };
 
-    const handleLicenseExpiryChange = (date: Date | undefined) => {
-        if (date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            setFormData((prev) => ({
-                ...prev,
-                license_expiry_date: `${year}-${month}-${day}`,
-            }));
-        }
+    const updateLicenseRow = (key: string, changes: Partial<LicenseRow>) => {
+        setLicensesDirty(true);
+        setFormData((prev) => ({
+            ...prev,
+            licenses: prev.licenses.map((l) => {
+                if (l.key !== key) return l;
+
+                const merged = { ...l, ...changes };
+
+                // The "choose the sport" hint stays until a sport is actually chosen.
+                return { ...merged, from_legacy: merged.sport_id ? false : l.from_legacy };
+            }),
+        }));
+    };
+
+    const addLicenseRow = () => {
+        setLicensesDirty(true);
+        setFormData((prev) => ({ ...prev, licenses: [...prev.licenses, newLicenseRow()] }));
+    };
+
+    const removeLicenseRow = (key: string) => {
+        setLicensesDirty(true);
+        setFormData((prev) => ({ ...prev, licenses: prev.licenses.filter((l) => l.key !== key) }));
     };
 
     const resetFileInput = () => {
@@ -258,16 +379,45 @@ export default function CoachesPage() {
         { accessorKey: 'birth_date', header: 'Birth Date' },
         {
             header: 'License',
-            cell: ({ row }) =>
-                row.original.has_license ? (
-                    <Badge className="rounded-full bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10">
-                        {row.original.license_type || 'Licensed'}
-                    </Badge>
-                ) : (
+            cell: ({ row }) => {
+                const { licenses, has_license } = row.original;
+
+                if (licenses.length > 0) {
+                    return (
+                        <div className="flex flex-wrap gap-1">
+                            {licenses.map((l) => (
+                                <Badge
+                                    key={l.id}
+                                    className={
+                                        l.is_expired
+                                            ? 'rounded-full bg-rose-500/10 text-rose-700 hover:bg-rose-500/10'
+                                            : 'rounded-full bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10'
+                                    }
+                                    title={l.license_type ?? undefined}
+                                >
+                                    {l.sport_name ?? 'Unknown sport'}
+                                    {l.is_expired ? ' (expired)' : ''}
+                                </Badge>
+                            ))}
+                        </div>
+                    );
+                }
+
+                // Marked as licensed before licenses were tracked per sport: no allowance until the sport is set.
+                if (has_license) {
+                    return (
+                        <Badge className="rounded-full bg-amber-500/10 text-amber-700 hover:bg-amber-500/10">
+                            Sport not set
+                        </Badge>
+                    );
+                }
+
+                return (
                     <Badge className="rounded-full bg-slate-100 text-slate-500 hover:bg-slate-100">
                         No License
                     </Badge>
-                ),
+                );
+            },
         },
         {
             header: 'Branches',
@@ -295,12 +445,10 @@ export default function CoachesPage() {
                                             birth_date: coach.birth_date || '',
                                             description: coach.description || '',
                                             photo: null,
-                                            has_license: coach.has_license,
-                                            license_number: coach.license_number || '',
-                                            license_type: coach.license_type || '',
-                                            license_expiry_date: coach.license_expiry_date || '',
                                             branch_ids: coach.branch_ids.map(String),
+                                            licenses: buildLicenseRows(coach),
                                         });
+                                        setLicensesDirty(false);
                                         setCurrentPhoto(
                                             coach.photo
                                                 ? `${process.env.NEXT_PUBLIC_BACKEND_URL_STORAGE}/${coach.photo.replace('storage/', '')}`
@@ -397,55 +545,149 @@ export default function CoachesPage() {
                                 />
                             </div>
 
-                            <div className="flex items-center justify-between rounded-lg border p-3">
-                                <div className="space-y-0.5">
-                                    <Label>Has License</Label>
-                                    <p className="text-xs text-muted-foreground">
-                                        Does this coach hold a coaching license?
-                                    </p>
+                            {/* Licenses: one row per sport */}
+                            <div className="space-y-3 rounded-lg border p-3">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="space-y-0.5">
+                                        <Label>Licenses</Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            The license allowance is only paid for classes of the sport the license is
+                                            for. A license without an expiry date never expires.
+                                        </p>
+                                    </div>
+                                    <Button type="button" variant="outline" size="sm" onClick={addLicenseRow}>
+                                        <IconPlus className="mr-1 h-4 w-4" />
+                                        Add
+                                    </Button>
                                 </div>
-                                <Switch
-                                    checked={formData.has_license}
-                                    onCheckedChange={(checked) =>
-                                        setFormData((prev) => ({ ...prev, has_license: checked }))
-                                    }
-                                />
+
+                                {formData.licenses.length === 0 && (
+                                    <p className="rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground">
+                                        No licenses
+                                    </p>
+                                )}
+
+                                {formData.licenses.map((license) => {
+                                    const takenByOthers = new Set(
+                                        formData.licenses
+                                            .filter((l) => l.key !== license.key && l.sport_id)
+                                            .map((l) => l.sport_id)
+                                    );
+                                    const expired =
+                                        !!license.license_expiry_date &&
+                                        license.license_expiry_date < formatDateValue(new Date());
+
+                                    return (
+                                        <div key={license.key} className="space-y-3 rounded-lg bg-muted/40 p-3">
+                                            <div className="flex items-end gap-2">
+                                                <div className="min-w-0 flex-1 space-y-1">
+                                                    <Label>Sport</Label>
+                                                    <Select
+                                                        value={license.sport_id}
+                                                        onValueChange={(value) =>
+                                                            updateLicenseRow(license.key, { sport_id: value })
+                                                        }
+                                                    >
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue placeholder="Choose a sport" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {sports.map((sport) => (
+                                                                <SelectItem
+                                                                    key={sport.id}
+                                                                    value={String(sport.id)}
+                                                                    disabled={takenByOthers.has(String(sport.id))}
+                                                                >
+                                                                    {sport.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => removeLicenseRow(license.key)}
+                                                    aria-label="Remove license"
+                                                >
+                                                    <IconTrash className="h-4 w-4 text-red-600" />
+                                                </Button>
+                                            </div>
+
+                                            {license.from_legacy && (
+                                                <p className="text-xs text-amber-600">
+                                                    Filled in from the old license fields. Choose the sport this license
+                                                    is for, otherwise no allowance is paid.
+                                                </p>
+                                            )}
+
+                                            <div className="grid gap-3 sm:grid-cols-2">
+                                                <div className="space-y-1">
+                                                    <Label>License Type</Label>
+                                                    <Input
+                                                        value={license.license_type}
+                                                        onChange={(e) =>
+                                                            updateLicenseRow(license.key, { license_type: e.target.value })
+                                                        }
+                                                        maxLength={100}
+                                                        placeholder="e.g. Level 1"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <Label>License Number</Label>
+                                                    <Input
+                                                        value={license.license_number}
+                                                        onChange={(e) =>
+                                                            updateLicenseRow(license.key, { license_number: e.target.value })
+                                                        }
+                                                        maxLength={100}
+                                                        placeholder="e.g. BWF-12345"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <div className="flex items-center justify-between">
+                                                    <Label>Expiry Date</Label>
+                                                    {license.license_expiry_date && (
+                                                        <button
+                                                            type="button"
+                                                            className="text-xs text-muted-foreground underline"
+                                                            onClick={() =>
+                                                                updateLicenseRow(license.key, { license_expiry_date: '' })
+                                                            }
+                                                        >
+                                                            Clear (never expires)
+                                                        </button>
+                                                    )}
+                                                </div>
+                                                <DatePicker
+                                                    value={
+                                                        license.license_expiry_date
+                                                            ? new Date(license.license_expiry_date)
+                                                            : undefined
+                                                    }
+                                                    onChange={(date: Date | undefined) => {
+                                                        if (date) {
+                                                            updateLicenseRow(license.key, {
+                                                                license_expiry_date: formatDateValue(date),
+                                                            });
+                                                        }
+                                                    }}
+                                                    modal={true}
+                                                />
+                                                {expired && (
+                                                    <p className="text-xs text-rose-600">
+                                                        This license has expired. It still counts for sessions held on or
+                                                        before the expiry date.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
-
-                            {formData.has_license && (
-                                <>
-                                    <div className="space-y-1">
-                                        <Label>License Number</Label>
-                                        <Input
-                                            value={formData.license_number}
-                                            onChange={(e) =>
-                                                setFormData((prev) => ({ ...prev, license_number: e.target.value }))
-                                            }
-                                            placeholder="e.g. BWF-12345"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-1">
-                                        <Label>License Type</Label>
-                                        <Input
-                                            value={formData.license_type}
-                                            onChange={(e) =>
-                                                setFormData((prev) => ({ ...prev, license_type: e.target.value }))
-                                            }
-                                            placeholder="e.g. Badminton World Federation Level 1"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-1">
-                                        <Label>License Expiry Date</Label>
-                                        <DatePicker
-                                            value={formData.license_expiry_date ? new Date(formData.license_expiry_date) : undefined}
-                                            onChange={handleLicenseExpiryChange}
-                                            modal={true}
-                                        />
-                                    </div>
-                                </>
-                            )}
 
                             {/* Photo */}
                             <div className="space-y-1">
