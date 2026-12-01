@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState, Suspense } from 'react';
+import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ColumnDef } from '@tanstack/react-table';
 import { DataTable } from '@/components/data-table';
@@ -10,6 +10,7 @@ import {
     IconDownload,
     IconUpload,
     IconReload,
+    IconAlertTriangle,
 } from '@tabler/icons-react';
 import Cookies from 'js-cookie';
 import { toast } from 'sonner';
@@ -108,18 +109,18 @@ interface Session {
 }
 
 const MONTHS = [
-    { value: '1', label: 'Januari' },
-    { value: '2', label: 'Februari' },
-    { value: '3', label: 'Maret' },
+    { value: '1', label: 'January' },
+    { value: '2', label: 'February' },
+    { value: '3', label: 'March' },
     { value: '4', label: 'April' },
-    { value: '5', label: 'Mei' },
-    { value: '6', label: 'Juni' },
-    { value: '7', label: 'Juli' },
-    { value: '8', label: 'Agustus' },
+    { value: '5', label: 'May' },
+    { value: '6', label: 'June' },
+    { value: '7', label: 'July' },
+    { value: '8', label: 'August' },
     { value: '9', label: 'September' },
-    { value: '10', label: 'Oktober' },
+    { value: '10', label: 'October' },
     { value: '11', label: 'November' },
-    { value: '12', label: 'Desember' },
+    { value: '12', label: 'December' },
 ];
 
 const currentYear = new Date().getFullYear();
@@ -127,6 +128,49 @@ const YEARS = Array.from({ length: 5 }, (_, i) => ({
     value: String(currentYear - i),
     label: String(currentYear - i),
 }));
+
+/**
+ * Laporan dianggap "belum submit" jika submitted_at kosong.
+ * Fallback untuk data lama (sebelum kolom submitted_at ada): jika isi laporan
+ * sudah terisi (atau absent tapi sudah ada coach), tetap dianggap sudah submit.
+ */
+function isReportPending(r: AttendanceReport): boolean {
+    if (r.submitted_at) return false;
+
+    const hasLegacyContent =
+        Boolean(r.motorik || r.locomotor || r.body_control) ||
+        (!r.attendance && Boolean(r.coach_id));
+
+    return !hasLegacyContent;
+}
+
+/** Jadwal sudah lewat (waktu jadwal dianggap WIB / UTC+7). */
+function isScheduleOver(r: AttendanceReport): boolean {
+    const s = r.schedule;
+    if (!s?.date || !s?.end_time) return false;
+    const end = new Date(`${s.date.slice(0, 10)}T${s.end_time.slice(0, 5)}:00+07:00`);
+    if (Number.isNaN(end.getTime())) return false;
+    return end.getTime() < Date.now();
+}
+
+/** Belum submit DAN kelasnya sudah selesai -> ditandai merah. */
+function isOverdue(r: AttendanceReport): boolean {
+    return isReportPending(r) && isScheduleOver(r);
+}
+
+function scheduleSortKey(r: AttendanceReport): string {
+    return `${r.schedule?.date?.slice(0, 10) ?? ''} ${r.schedule?.start_time ?? ''}`;
+}
+
+/** Overdue paling atas, sisanya tanggal terbaru dulu. */
+function sortReports(data: AttendanceReport[]): AttendanceReport[] {
+    return [...data].sort((a, b) => {
+        const aOver = isOverdue(a) ? 0 : 1;
+        const bOver = isOverdue(b) ? 0 : 1;
+        if (aOver !== bOver) return aOver - bOver;
+        return scheduleSortKey(b).localeCompare(scheduleSortKey(a));
+    });
+}
 
 function AttendanceReportsContent() {
     const router = useRouter();
@@ -141,6 +185,7 @@ function AttendanceReportsContent() {
     const [selectedBranch, setSelectedBranch] = useState<string>(
         searchParams.get('branch') ?? 'all'
     );
+    const [onlyOverdue, setOnlyOverdue] = useState<boolean>(false);
 
     const [session, setSession] = useState<Session | null | 'loading'>('loading');
     const [attendanceReports, setAttendanceReports] = useState<AttendanceReport[]>([]);
@@ -153,6 +198,16 @@ function AttendanceReportsContent() {
 
     const isCoach = session !== 'loading' && session !== null && session.role === 'coach';
     const basePath = isCoach ? 'coach' : 'admin';
+
+    const overdueCount = useMemo(
+        () => attendanceReports.filter(isOverdue).length,
+        [attendanceReports]
+    );
+
+    const visibleReports = useMemo(
+        () => (onlyOverdue ? attendanceReports.filter(isOverdue) : attendanceReports),
+        [attendanceReports, onlyOverdue]
+    );
 
     useEffect(() => {
         const sessionString = Cookies.get('session_key');
@@ -223,13 +278,13 @@ function AttendanceReportsContent() {
                 throw new Error(`Failed (${response.status})`);
             }
             const { data } = await response.json();
-            setAttendanceReports(data);
+            setAttendanceReports(sortReports(data));
         } catch (error) {
             console.error(error);
             toast.error('Error fetching attendance reports');
         }
         setIsLoading(false);
-    }, [selectedMonth, selectedYear, selectedBranch, session]);
+    }, [selectedMonth, selectedYear, selectedBranch, session, basePath]);
 
     useEffect(() => {
         if (session === 'loading' || isCoach) return;
@@ -246,11 +301,11 @@ function AttendanceReportsContent() {
             const validTypes = ['.xlsx', '.xls', '.csv'];
             const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
             if (!validTypes.includes(fileExtension || '')) {
-                toast.error('File harus dalam format Excel (.xlsx, .xls) atau CSV');
+                toast.error('File must be in Excel (.xlsx, .xls) or CSV format');
                 return;
             }
             if (file.size > 10 * 1024 * 1024) {
-                toast.error('File terlalu besar. Maksimal 10MB');
+                toast.error('File is too large. Maximum size is 10MB');
                 return;
             }
             setSelectedFile(file);
@@ -275,16 +330,16 @@ function AttendanceReportsContent() {
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-            toast.success('Template berhasil didownload');
+            toast.success('Template downloaded successfully');
         } catch (error) {
             console.error(error);
-            toast.error('Gagal download template');
+            toast.error('Failed to download template');
         }
     };
 
     const handleImport = async () => {
         if (!selectedFile) {
-            toast.error('Pilih file terlebih dahulu');
+            toast.error('Please select a file first');
             return;
         }
         setImportLoading(true);
@@ -304,7 +359,7 @@ function AttendanceReportsContent() {
             if (result.success) {
                 setImportResult(result.data);
                 toast.success(
-                    `Import berhasil: ${result.data.imported_count} data baru, ${result.data.updated_count} data diperbarui`
+                    `Import successful: ${result.data.imported_count} new, ${result.data.updated_count} updated`
                 );
                 fetchAttendanceReports();
                 setTimeout(() => {
@@ -313,11 +368,11 @@ function AttendanceReportsContent() {
                     setIsImportDialogOpen(false);
                 }, 3000);
             } else {
-                toast.error(result.message || 'Import gagal');
+                toast.error(result.message || 'Import failed');
             }
         } catch (error) {
             console.error(error);
-            toast.error('Error saat import file');
+            toast.error('Error while importing file');
         }
         setImportLoading(false);
     };
@@ -356,20 +411,30 @@ function AttendanceReportsContent() {
         {
             header: 'Reports',
             cell: ({ row }) => {
-                const { attendance, motorik, locomotor, body_control, coach } = row.original;
+                const r = row.original;
 
-                // ketika abent
-                if (!attendance) {
-                    const coachName = coach?.user?.name ?? null;
-                    return coachName ? `Submitted by ${coachName}` : 'Not Submitted';
+                if (!isReportPending(r)) {
+                    return (
+                        <span className="text-sm">
+                            Submitted by {r.coach?.user?.name ?? 'Unknown'}
+                        </span>
+                    );
                 }
 
-                // ketika present
-                const isSubmitted = motorik || locomotor || body_control;
-                if (!isSubmitted) return 'Not Submitted';
+                if (isScheduleOver(r)) {
+                    return (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">
+                            <IconAlertTriangle size={12} />
+                            Not Submitted
+                        </span>
+                    );
+                }
 
-                const coachName = coach?.user?.name ?? 'Unknown';
-                return `Submitted by ${coachName}`;
+                return (
+                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-500">
+                        Awaiting class
+                    </span>
+                );
             },
         },
         {
@@ -377,7 +442,7 @@ function AttendanceReportsContent() {
             cell: ({ row }) => {
                 const iso = row.original.submitted_at;
                 if (!iso) return <span className="text-xs text-muted-foreground">Not Submitted</span>;
-                return new Intl.DateTimeFormat('id-ID', {
+                return new Intl.DateTimeFormat('en-GB', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -426,7 +491,7 @@ function AttendanceReportsContent() {
                 <div className="flex flex-wrap gap-2">
                     {/* Month */}
                     <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                        <SelectTrigger className="w-36">
+                        <SelectTrigger className="h-9 w-36 text-sm">
                             <SelectValue placeholder="Select Month" />
                         </SelectTrigger>
                         <SelectContent>
@@ -440,7 +505,7 @@ function AttendanceReportsContent() {
 
                     {/* Year */}
                     <Select value={selectedYear} onValueChange={setSelectedYear}>
-                        <SelectTrigger className="w-28">
+                        <SelectTrigger className="h-9 w-28 text-sm">
                             <SelectValue placeholder="Select Year" />
                         </SelectTrigger>
                         <SelectContent>
@@ -455,7 +520,7 @@ function AttendanceReportsContent() {
                     {/* Branch */}
                     {!isCoach && (
                         <Select value={selectedBranch} onValueChange={setSelectedBranch}>
-                            <SelectTrigger className="w-44">
+                            <SelectTrigger className="h-9 w-44 text-sm">
                                 <SelectValue placeholder="Select Branch" />
                             </SelectTrigger>
                             <SelectContent>
@@ -468,6 +533,23 @@ function AttendanceReportsContent() {
                             </SelectContent>
                         </Select>
                     )}
+
+                    {/* Filter: hanya yang belum submit */}
+                    <Button
+                        type="button"
+                        variant={onlyOverdue ? 'default' : 'outline'}
+                        onClick={() => setOnlyOverdue((v) => !v)}
+                        className={`h-9 px-3 text-sm font-normal ${
+                            onlyOverdue
+                                ? 'bg-red-600 text-white hover:bg-red-700'
+                                : 'border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700'
+                        }`}
+                    >
+                        <IconAlertTriangle size={16} />
+                        <span className="ml-2">
+                            Not Submitted{overdueCount > 0 ? ` (${overdueCount})` : ''}
+                        </span>
+                    </Button>
                 </div>
 
                 {/* Action Buttons */}
@@ -509,46 +591,46 @@ function AttendanceReportsContent() {
                                     <DialogHeader>
                                         <DialogTitle>Import Data Reports</DialogTitle>
                                         <DialogDescription>
-                                            Upload file Excel untuk import data attendance reports
+                                            Upload an Excel file to import attendance report data
                                         </DialogDescription>
                                     </DialogHeader>
                                     <div className="space-y-4">
                                         <div>
                                             <Input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileSelect} />
                                             <p className="text-sm text-muted-foreground mt-1">
-                                                Format: .xlsx, .xls, .csv (maks. 10MB)
+                                                Format: .xlsx, .xls, .csv (max. 10MB)
                                             </p>
                                         </div>
                                         {selectedFile && (
                                             <div className="p-3 border rounded-md bg-muted/50">
-                                                <p className="text-sm font-medium">File terpilih:</p>
+                                                <p className="text-sm font-medium">Selected file:</p>
                                                 <p className="text-sm">
                                                     {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                                                 </p>
                                             </div>
                                         )}
                                         {importLoading && (
-                                            <p className="text-sm text-center">Sedang mengimport data...</p>
+                                            <p className="text-sm text-center">Importing data...</p>
                                         )}
                                         {importResult && (
                                             <div className="space-y-3">
                                                 <div className="grid grid-cols-3 gap-2 text-sm">
                                                     <div className="text-center p-2 bg-green-50 rounded">
                                                         <p className="font-bold text-green-600">{importResult.imported_count}</p>
-                                                        <p>Data Baru</p>
+                                                        <p>New</p>
                                                     </div>
                                                     <div className="text-center p-2 bg-blue-50 rounded">
                                                         <p className="font-bold text-blue-600">{importResult.updated_count}</p>
-                                                        <p>Data Diupdate</p>
+                                                        <p>Updated</p>
                                                     </div>
                                                     <div className="text-center p-2 bg-red-50 rounded">
                                                         <p className="font-bold text-red-600">{importResult.skipped_count}</p>
-                                                        <p>Data Dilewati</p>
+                                                        <p>Skipped</p>
                                                     </div>
                                                 </div>
                                                 {importResult.errors.length > 0 && (
                                                     <div>
-                                                        <p className="text-sm font-medium text-red-600 mb-2">Error saat import:</p>
+                                                        <p className="text-sm font-medium text-red-600 mb-2">Import errors:</p>
                                                         <div className="max-h-32 overflow-y-auto text-sm">
                                                             {importResult.errors.map((error, index) => (
                                                                 <p key={index} className="text-red-600 py-1">• {error}</p>
@@ -558,7 +640,7 @@ function AttendanceReportsContent() {
                                                 )}
                                                 {importResult.warnings.length > 0 && (
                                                     <div>
-                                                        <p className="text-sm font-medium text-yellow-600 mb-2">Peringatan:</p>
+                                                        <p className="text-sm font-medium text-yellow-600 mb-2">Warnings:</p>
                                                         <div className="max-h-32 overflow-y-auto text-sm">
                                                             {importResult.warnings.map((warning, index) => (
                                                                 <p key={index} className="text-yellow-600 py-1">• {warning}</p>
@@ -582,8 +664,28 @@ function AttendanceReportsContent() {
                 </div>
             </div>
 
+            {/* Banner jumlah laporan belum submit */}
+            {overdueCount > 0 && (
+                <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <IconAlertTriangle size={16} className="shrink-0" />
+                    <span>
+                        <span className="font-semibold">{overdueCount}</span>{' '}
+                        {overdueCount === 1 ? 'report has' : 'reports have'} not been submitted
+                        for completed classes.
+                    </span>
+                </div>
+            )}
+
             {/* Data Table */}
-            <DataTable columns={columns} data={attendanceReports} />
+            <DataTable
+                columns={columns}
+                data={visibleReports}
+                getRowClassName={(r: AttendanceReport) =>
+                    isOverdue(r)
+                        ? 'bg-red-50/70 hover:bg-red-50 shadow-[inset_4px_0_0_0_#ef4444]'
+                        : ''
+                }
+            />
         </div>
     );
 }

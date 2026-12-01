@@ -157,6 +157,9 @@ function buildItemColumns(options: {
                         {r.license_allowance > 0 && (
                             <div className="text-emerald-600">+ License {formatRupiah(r.license_allowance)}</div>
                         )}
+                        {r.license_allowance === 0 && r.license_note && (
+                            <div className="text-amber-600">No license allowance: {r.license_note}</div>
+                        )}
                         {r.transport_allowance > 0 && (
                             <div className="text-emerald-600">+ Transport {formatRupiah(r.transport_allowance)}</div>
                         )}

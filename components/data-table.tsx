@@ -43,6 +43,11 @@ interface DataTableProps<TData, TValue> {
      * supaya muat tanpa scroll horizontal.
      */
     wrapCells?: boolean;
+    /**
+     * Class tambahan per baris, misalnya untuk menandai baris tertentu dengan warna.
+     * Menerima data asli baris (TData). Kembalikan string kosong bila tidak ada class.
+     */
+    getRowClassName?: (row: TData) => string;
 }
 
 export function DataTable<TData, TValue>({
@@ -50,6 +55,7 @@ export function DataTable<TData, TValue>({
     data,
     filters,
     wrapCells = false,
+    getRowClassName,
 }: DataTableProps<TData, TValue>) {
     const appliedFilters = React.useMemo(() => filters ?? [], [filters]);
 
@@ -153,7 +159,10 @@ export function DataTable<TData, TValue>({
                         <TableBody>
                             {table.getRowModel().rows.length > 0 ? (
                                 table.getRowModel().rows.map(row => (
-                                    <TableRow key={row.id}>
+                                    <TableRow
+                                        key={row.id}
+                                        className={getRowClassName?.(row.original) || undefined}
+                                    >
                                         {row.getVisibleCells().map(cell => (
                                             <TableCell
                                                 key={cell.id}

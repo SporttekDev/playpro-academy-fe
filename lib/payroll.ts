@@ -26,6 +26,8 @@ export interface PayrollItemRow {
     base_rate: number;
     base_rate_note: string | null;
     license_allowance: number;
+    /** Why a Head Coach session got no license allowance, e.g. "Licensed for Basketball, not Tennis". */
+    license_note?: string | null;
     transport_allowance: number;
     late_minutes: number;
     late_deduction: number;
