@@ -26,7 +26,7 @@ export function DataTableFilter({
     placeholder = "Filter",
     className = "w-[150px]",
     includeAllOption = true,
-    allOptionLabel = "Semua",
+    allOptionLabel = "All",
     allOptionValue = "all"
 }: Props) {
     // Normalize options dengan validation
