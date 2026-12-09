@@ -21,10 +21,12 @@ import {
 
 // Teks catatan yang terisi otomatis saat jenis dipilih. Bebas diubah sebelum disimpan.
 const NOTE_PRESETS: Record<CalendarEventType, string> = {
-    psf: 'Kegiatan kelas diliburkan karena adanya acara Playpro Sport Festival.',
-    off: 'Kegiatan kelas diliburkan dalam rangka memperingati Hari Natal.',
+    psf: 'Kegiatan kelas diliburkan karena adanya acara Playpro Sports Festival.',
     fun_day: '',
-    info: '',
+    special_class: '',
+    assessment_day: '',
+    coaching_clinic: '',
+    holiday_camp: '',
 };
 
 const ALL = 'all';
@@ -43,7 +45,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
     const [type, setType] = useState<CalendarEventType>('psf');
     const [date, setDate] = useState<Date | undefined>();
     const [endDate, setEndDate] = useState<Date | undefined>();
-    const [note, setNote] = useState(NOTE_PRESETS.psf);
+    const [note, setNote] = useState(NOTE_PRESETS.psf ?? '');
     const [isSaving, setIsSaving] = useState(false);
 
     const branchName = useMemo(() => new Map(branches.map((b) => [String(b.id), b.name])), [branches]);
@@ -51,7 +53,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
 
     const changeType = (next: CalendarEventType) => {
         // Ganti teks hanya bila masih berupa bawaan; jangan timpa ketikan admin.
-        if (note === NOTE_PRESETS[type]) setNote(NOTE_PRESETS[next]);
+        if (note === (NOTE_PRESETS[type] ?? '')) setNote(NOTE_PRESETS[next] ?? '');
         setType(next);
     };
 
@@ -67,11 +69,6 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
             toast.error(rangeError);
             return;
         }
-        if (type === 'info' && !note.trim()) {
-            toast.error('Write the note text');
-            return;
-        }
-
         try {
             setIsSaving(true);
             await apiRequest('/admin/calendar-event', {
@@ -82,7 +79,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
                     type,
                     date: toIso(date),
                     end_date: endDate ? toIso(endDate) : null,
-                    note: note.trim() || null,
+                    note: (note ?? '').trim() || null,
                 },
             });
             toast.success('Event saved');
@@ -176,11 +173,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
                         maxLength={500}
                         rows={3}
                         onChange={(e) => setNote(e.target.value)}
-                        placeholder={
-                            type === 'info'
-                                ? 'e.g. Untuk memeriahkan bulan Desember, PlayPro Academy akan mengadakan **SPECIAL FAMILY FUN DAY**'
-                                : 'Optional. Shown as a bullet with the date in front.'
-                        }
+                        placeholder="Optional. Shown as a bullet with the date in front."
                     />
                     <p className="text-xs text-muted-foreground">
                         Wrap words in **double asterisks** to make them bold. The icon only appears on days when the
@@ -208,7 +201,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
                                 <div className="min-w-0 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="font-medium">{formatDateRange(e.date, e.end_date)}</span>
-                                        <Badge variant="secondary">{EVENT_TYPE_LABELS[e.type]}</Badge>
+                                        <Badge variant="secondary">{EVENT_TYPE_LABELS[e.type] ?? e.type}</Badge>
                                         <span className="text-xs text-muted-foreground">
                                             {e.branch_id == null ? 'All branches' : branchName.get(String(e.branch_id)) ?? `Branch ${e.branch_id}`}
                                             {' · '}

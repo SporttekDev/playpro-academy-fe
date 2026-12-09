@@ -91,20 +91,23 @@ function Icon({ cell, small }: { cell: DayCell; small: boolean }) {
                     <div
                         key={s.key}
                         style={{
-                            width: h,
-                            height: h,
-                            borderRadius: '50%',
+                            maxWidth: 148,
+                            minHeight: small ? 40 : 52,
+                            padding: '4px 12px',
+                            borderRadius: 14,
                             border: `3px solid ${INK}`,
                             color: INK,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            textAlign: 'center',
+                            lineHeight: 1.1,
                             fontFamily: POPPINS,
                             fontWeight: 700,
-                            fontSize: small ? 22 : 30,
+                            fontSize: small ? 19 : 23,
                         }}
                     >
-                        {s.label.slice(0, 3).toUpperCase()}
+                        {s.label}
                     </div>
                 ) : (
                     <img key={s.key} src={`${ASSET_BASE}/${ASSET_FILES[s.icon]}`} alt={s.label} style={{ height: h, objectFit: 'contain' }} />
