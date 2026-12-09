@@ -15,9 +15,14 @@ export const ASSET_FILES = {
     basketball: 'basketball.png',
     tennis: 'tennis.png',
     padel: 'padel.png',
+    baseball: 'baseball.png',
     fun_day: 'family-fun-day.png',
     psf: 'psf.png',
-    off: 'off.png',
+    special_class: 'special-class.png',
+    assessment_day: 'assessment-day.png',
+    coaching_clinic: 'coaching-clinic.png',
+    holiday_camp: 'holiday-camp.png',
+    off: 'off.png', // otomatis untuk hari yang seluruh sesinya dibatalkan
 } as const;
 
 export const MONTH_NAMES = [
@@ -28,15 +33,24 @@ export const MONTH_NAMES = [
 /** Indeks = Date.getDay() (0 = Minggu). */
 export const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-export type CalendarEventType = 'psf' | 'off' | 'fun_day' | 'info';
-export type MarkerType = 'psf' | 'off' | 'fun_day';
-export type SportIcon = 'soccer' | 'basketball' | 'tennis' | 'padel' | 'other';
+export type CalendarEventType =
+    | 'fun_day'
+    | 'special_class'
+    | 'assessment_day'
+    | 'coaching_clinic'
+    | 'holiday_camp'
+    | 'psf';
+/** Ikon penanda di kalender. 'off' hanya dibuat otomatis dari sesi yang dibatalkan. */
+export type MarkerType = CalendarEventType | 'off';
+export type SportIcon = 'soccer' | 'basketball' | 'tennis' | 'padel' | 'baseball' | 'fun_day' | 'other';
 
 export const EVENT_TYPE_LABELS: Record<CalendarEventType, string> = {
-    psf: 'Playpro Sport Festival (PSF)',
-    off: 'Libur (OFF)',
     fun_day: 'Family Fun Day',
-    info: 'Catatan saja (tanpa ikon)',
+    special_class: 'Special Class',
+    assessment_day: 'Assessment Day',
+    coaching_clinic: 'Coaching Clinic',
+    holiday_camp: 'Holiday Camp',
+    psf: 'Playpro Sports Festival (PSF)',
 };
 
 // -- Tipe masukan -------------------------------------------------------------
@@ -175,6 +189,8 @@ export const formatTime = (t: string) => t.slice(0, 5).replace(':', '.');
 
 // -- Kelas, olahraga, tema ----------------------------------------------------
 
+const normName = (v: string | null | undefined) => (v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+
 function classInfo(c: CardClass) {
     // Nama kelas: "Sport - Kategori - Branch". Dipakai sebagai cadangan bila relasi tidak ada.
     const [seg0 = '', seg1 = ''] = c.name.split(' - ').map((s) => s.trim());
@@ -186,14 +202,18 @@ function classInfo(c: CardClass) {
         sportKey: sportId != null ? String(sportId) : seg0.toLowerCase(),
         sportLabel: c.sport?.name ?? seg0,
         categoryId: categoryId != null ? String(categoryId) : null,
-        categoryKey: categoryId != null ? String(categoryId) : seg1.toLowerCase(),
-        categoryLabel: c.category?.name ?? (seg1 || 'Umum'),
+        // Dikelompokkan menurut NAMA kategori (bukan id) supaya kategori ganda dengan nama sama
+        // ("Toddler" terdaftar dua kali, atau ada kelas tanpa category_id) tetap menjadi satu kartu.
+        categoryKey: normName(c.category?.name ?? seg1) || 'umum',
+        categoryLabel: (c.category?.name ?? seg1 ?? '').trim() || 'Umum',
     };
 }
 
 export function sportIconKey(sportName: string): SportIcon {
     const n = sportName.toLowerCase();
+    if (/family\s*fun/.test(n)) return 'fun_day';
     if (/padel/.test(n)) return 'padel';
+    if (/baseball|bisbol/.test(n)) return 'baseball';
     if (/soccer|sepak|futsal|football/.test(n)) return 'soccer';
     if (/basket/.test(n)) return 'basketball';
     if (/tennis|tenis/.test(n)) return 'tennis';
@@ -265,8 +285,17 @@ function buildGrid(year: number, month: number) {
     return rows;
 }
 
-const MARKER_PRIORITY: Record<MarkerType, number> = { psf: 0, off: 1, fun_day: 2 };
-const isMarker = (t: CalendarEventType): t is MarkerType => t !== 'info';
+// Bila beberapa event jatuh di hari yang sama, yang angkanya lebih kecil yang tampil.
+const MARKER_PRIORITY: Record<CalendarEventType, number> = {
+    psf: 0,
+    holiday_camp: 1,
+    special_class: 2,
+    assessment_day: 3,
+    coaching_clinic: 4,
+    fun_day: 5,
+};
+// Baris lama di database dengan jenis yang sudah dihapus ('off', 'info') tidak punya ikon.
+const isMarker = (t: string): t is CalendarEventType => t in MARKER_PRIORITY;
 
 // -- Pembangun kartu ----------------------------------------------------------
 
@@ -282,7 +311,7 @@ export interface BuildArgs {
 
 interface Group {
     branchId: string;
-    categoryId: string | null;
+    categoryIds: Set<string>;
     categoryKey: string;
     categoryLabel: string;
     items: { s: CardSchedule; date: string; sportKey: string; sportLabel: string }[];
@@ -294,6 +323,11 @@ export function buildCards({ year, month, schedules, classes, branches, events }
     const monthEnd = `${monthPrefix}-${pad(new Date(year, month, 0).getDate())}`;
 
     const classById = new Map(classes.map((c) => [String(c.id), c]));
+    const catNameById = new Map<string, string>();
+    for (const c of classes) {
+        const id = c.category_id ?? c.category?.id;
+        if (id != null && c.category?.name) catNameById.set(String(id), normName(c.category.name));
+    }
     const branchNameById = new Map(branches.map((b) => [String(b.id), b.name]));
 
     // 1. Kelompokkan sesi per cabang + kategori.
@@ -312,13 +346,14 @@ export function buildCards({ year, month, schedules, classes, branches, events }
         if (!g) {
             g = {
                 branchId: String(cls.branch_id),
-                categoryId: info.categoryId,
+                categoryIds: new Set<string>(),
                 categoryKey: info.categoryKey,
                 categoryLabel: info.categoryLabel,
                 items: [],
             };
             groups.set(key, g);
         }
+        if (info.categoryId != null) g.categoryIds.add(info.categoryId);
         g.items.push({ s, date, sportKey: info.sportKey, sportLabel: info.sportLabel });
     }
 
@@ -349,7 +384,11 @@ export function buildCards({ year, month, schedules, classes, branches, events }
             const to = (e.end_date ?? e.date).slice(0, 10);
             if (from > monthEnd || to < monthStart) return false;
             if (e.branch_id != null && String(e.branch_id) !== g.branchId) return false;
-            if (e.category_id != null && (g.categoryId == null || String(e.category_id) !== g.categoryId)) return false;
+            if (e.category_id != null) {
+                const id = String(e.category_id);
+                const sameName = catNameById.get(id) === g.categoryKey;
+                if (!g.categoryIds.has(id) && !sameName) return false;
+            }
             return true;
         });
 
@@ -357,12 +396,12 @@ export function buildCards({ year, month, schedules, classes, branches, events }
         const markers = new Map<string, MarkerType>();
         applicable
             .filter((e) => isMarker(e.type))
-            .sort((a, b) => MARKER_PRIORITY[a.type as MarkerType] - MARKER_PRIORITY[b.type as MarkerType] || a.id - b.id)
+            .sort((a, b) => MARKER_PRIORITY[a.type] - MARKER_PRIORITY[b.type] || a.id - b.id)
             .forEach((e) => {
                 for (const date of eachDate(e.date.slice(0, 10), e.end_date?.slice(0, 10) ?? null)) {
                     if (!date.startsWith(monthPrefix) || markers.has(date)) continue;
                     if (weekdays.has(parse(date).getDay()) || days.has(date)) {
-                        markers.set(date, e.type as MarkerType);
+                        markers.set(date, e.type);
                     }
                 }
             });
@@ -403,19 +442,11 @@ export function buildCards({ year, month, schedules, classes, branches, events }
                 a.venueName.localeCompare(b.venueName)
         );
 
-        // Catatan: poin bertanggal dulu (menurut tanggal), lalu paragraf umum.
-        const withNote = applicable.filter((e) => (e.note ?? '').trim() !== '');
-        const byDate = (a: CardEvent, b: CardEvent) => a.date.localeCompare(b.date) || a.id - b.id;
-        const notes: NoteItem[] = [
-            ...withNote
-                .filter((e) => e.type !== 'info')
-                .sort(byDate)
-                .map((e): NoteItem => ({ kind: 'bullet', dates: formatDateRange(e.date, e.end_date), text: e.note!.trim() })),
-            ...withNote
-                .filter((e) => e.type === 'info')
-                .sort(byDate)
-                .map((e): NoteItem => ({ kind: 'paragraph', text: e.note!.trim() })),
-        ];
+        // Catatan: setiap event ber-note menjadi satu poin bertanggal, urut menurut tanggal.
+        const notes: NoteItem[] = applicable
+            .filter((e) => (e.note ?? '').trim() !== '')
+            .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+            .map((e): NoteItem => ({ kind: 'bullet', dates: formatDateRange(e.date, e.end_date), text: e.note!.trim() }));
 
         cards.push({
             key,
