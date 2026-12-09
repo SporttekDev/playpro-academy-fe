@@ -13,7 +13,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { IconArrowBackUp, IconArrowsExchange, IconBan, IconCalendarCog, IconPencil, IconTrash, IconCalendarPlus } from '@tabler/icons-react';
+import { IconArrowBackUp, IconArrowsExchange, IconBan, IconCalendarCog, IconPencil, IconTrash, IconCalendarPlus, IconDownload } from '@tabler/icons-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { TimeInput } from '@/components/ui/time-input';
@@ -30,6 +30,7 @@ import { MultiSelect } from '@/components/multi-select';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { apiRequest, getErrorMessage } from '@/lib/api';
 import { BulkScheduleDialog } from '@/components/bulk-schedule-dialog';
+import { ScheduleCardDialog } from '@/components/schedule-card-dialog';
 
 type CoachRole = 'head_coach' | 'captain_coach' | 'assistant_coach' | 'assistant_coach_vip';
 type RescheduleKind = 'coach_request' | 'admin_change';
@@ -323,6 +324,7 @@ export default function SchedulesPage() {
     const isActiveCancelled = activeSchedule?.status === 'cancelled';
 
     const [isBulkOpen, setIsBulkOpen] = useState(false);
+    const [isCardOpen, setIsCardOpen] = useState(false);
 
 
     const visibleSchedules =
@@ -1158,6 +1160,10 @@ export default function SchedulesPage() {
                     <Button className='h-9' variant="secondary" onClick={() => setIsBulkOpen(true)}>
                         <IconCalendarPlus /> Add Multiple
                     </Button>
+                    <Button className='h-9' variant="outline" onClick={() => setIsCardOpen(true)}>
+                        <IconDownload /> Schedule Cards
+                    </Button>
+
                 </div>
 
                 <DataTable columns={columns} data={visibleSchedules} />
@@ -1623,6 +1629,16 @@ export default function SchedulesPage() {
                 classes={classes}
                 venues={venues}
                 onCreated={fetchSchedules}
+            />
+
+            <ScheduleCardDialog
+                open={isCardOpen}
+                onOpenChange={setIsCardOpen}
+                branches={branches}
+                classes={classes}
+                defaultMonth={selectedMonth}
+                defaultYear={selectedYear}
+                defaultBranch={selectedBranch}
             />
 
             {/* Hapus jadwal / hapus absensi anak */}
