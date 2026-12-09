@@ -1157,12 +1157,14 @@ export default function SchedulesPage() {
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button className='h-9' variant="secondary" onClick={() => setIsBulkOpen(true)}>
-                        <IconCalendarPlus /> Add Multiple
-                    </Button>
-                    <Button className='h-9' variant="outline" onClick={() => setIsCardOpen(true)}>
-                        <IconDownload /> Schedule Cards
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button className="h-9" variant="secondary" onClick={() => setIsBulkOpen(true)}>
+                            <IconCalendarPlus /> Add Multiple
+                        </Button>
+                        <Button className="h-9" variant="outline" onClick={() => setIsCardOpen(true)}>
+                            <IconDownload /> Schedule Cards
+                        </Button>
+                    </div>
 
                 </div>
 
