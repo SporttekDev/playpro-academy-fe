@@ -417,7 +417,7 @@ export function buildCards({ year, month, schedules, classes, branches, events }
                 return {
                     ...cell,
                     marker,
-                    sports: marker || !d ? [] : [...d.active].map(([k, v]) => ({ key: k, ...v })),
+                    sports: !d ? [] : [...d.active].map(([k, v]) => ({ key: k, ...v })),
                 };
             })
         );
