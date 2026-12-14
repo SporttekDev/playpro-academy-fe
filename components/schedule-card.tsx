@@ -13,6 +13,7 @@ import {
     type DayCell,
     type VenueBlock,
 } from '@/lib/schedule-card-utils';
+import { MarkerType } from '@/lib/schedule-card-utils';
 
 // Kartu digambar dengan inline style (tanpa kelas Tailwind) pada ukuran tetap
 // 2000 x 1414 px, supaya hasil PNG dari html2canvas sama persis dengan tampilan layar.
@@ -77,48 +78,51 @@ function splitColumns(venues: VenueBlock[]): VenueBlock[][] {
     return [venues.slice(0, best), venues.slice(best)];
 }
 
-function Icon({ cell, small }: { cell: DayCell; small: boolean }) {
-    const h = small ? 66 : 96;
+/** Lebar maksimum gambar tulisan (PSF, Family Fun Day, dst.) di dalam satu sel. */
+const TEXT_MAX_W = 158;
 
-    if (cell.marker) {
-        return <img src={`${ASSET_BASE}/${ASSET_FILES[cell.marker]}`} alt={cell.marker} style={{ height: h, maxWidth: 150, objectFit: 'contain' }} />;
+function SportGlyph({ s, h }: { s: DayCell['sports'][number]; h: number }) {
+    if (s.icon === 'other') {
+        return (
+            <div
+                style={{
+                    maxWidth: 148,
+                    minHeight: h < 70 ? 40 : 52,
+                    padding: '4px 12px',
+                    borderRadius: 14,
+                    border: `3px solid ${INK}`,
+                    color: INK,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    lineHeight: 1.1,
+                    fontFamily: POPPINS,
+                    fontWeight: 700,
+                    fontSize: h < 70 ? 19 : 23,
+                }}
+            >
+                {s.label}
+            </div>
+        );
     }
-
-    return (
-        <>
-            {cell.sports.map((s) =>
-                s.icon === 'other' ? (
-                    <div
-                        key={s.key}
-                        style={{
-                            maxWidth: 148,
-                            minHeight: small ? 40 : 52,
-                            padding: '4px 12px',
-                            borderRadius: 14,
-                            border: `3px solid ${INK}`,
-                            color: INK,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                            lineHeight: 1.1,
-                            fontFamily: POPPINS,
-                            fontWeight: 700,
-                            fontSize: small ? 19 : 23,
-                        }}
-                    >
-                        {s.label}
-                    </div>
-                ) : (
-                    <img key={s.key} src={`${ASSET_BASE}/${ASSET_FILES[s.icon]}`} alt={s.label} style={{ height: h, objectFit: 'contain' }} />
-                )
-            )}
-        </>
-    );
+    return <img src={`${ASSET_BASE}/${ASSET_FILES[s.icon]}`} alt={s.label} style={{ height: h, width: 'auto', objectFit: 'contain' }} />;
 }
 
 function Cell({ cell, first }: { cell: DayCell; first: boolean }) {
-    const hasIcon = !!cell.marker || cell.sports.length > 0;
+    // Gambar bertuliskan (penanda event, Family Fun Day) berada di DEPAN; ikon olahraga di BELAKANG.
+    const fronts: MarkerType[] = cell.marker ? [cell.marker] : [];
+    const backs = cell.sports.filter((s) => {
+        if (s.icon !== 'fun_day') return true;
+        if (!fronts.includes('fun_day')) fronts.push('fun_day');
+        return false;
+    });
+
+    const hasFront = fronts.length > 0;
+    const hasBack = backs.length > 0;
+    const frontMaxH = fronts.length > 1 ? 40 : hasBack ? 64 : 90;
+    const backH = hasFront ? (backs.length > 1 ? 56 : 76) : backs.length > 1 ? 66 : 96;
+    const backBottom = hasFront ? (fronts.length > 1 ? 52 : 44) : 7;
 
     return (
         <div
@@ -147,9 +151,24 @@ function Cell({ cell, first }: { cell: DayCell; first: boolean }) {
                 {cell.day}
             </div>
 
-            {hasIcon && (
-                <div style={{ position: 'absolute', left: 0, right: 0, bottom: 7, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 6 }}>
-                    <Icon cell={cell} small={cell.sports.length > 1} />
+            {hasBack && (
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: backBottom, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 6 }}>
+                    {backs.map((s) => (
+                        <SportGlyph key={s.key} s={s} h={backH} />
+                    ))}
+                </div>
+            )}
+
+            {hasFront && (
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                    {fronts.map((f) => (
+                        <img
+                            key={f}
+                            src={`${ASSET_BASE}/${ASSET_FILES[f]}`}
+                            alt={f}
+                            style={{ maxWidth: TEXT_MAX_W, maxHeight: frontMaxH, width: 'auto', height: 'auto' }}
+                        />
+                    ))}
                 </div>
             )}
         </div>
