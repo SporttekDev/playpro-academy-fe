@@ -1,6 +1,7 @@
 // middleware.ts
 
 import { NextRequest, NextResponse } from "next/server";
+import { AUTH_ROUTES, isPublicRoute } from "@/lib/routes";
 
 type SessionShape = {
     role?: string;
@@ -9,13 +10,7 @@ type SessionShape = {
     };
 };
 
-// Route yang match EXACT saja
-const PUBLIC_ROUTES = ["/", "/login", "/register", "/class-programs", "/about-us", "/membership-package", "/schedules-booking", "/coach-list", "/gallery-activities"];
-
-// Route yang boleh punya sub-path/dynamic segment (prefix match)
-const PUBLIC_PREFIX_ROUTES = ["/activities"];
-
-const AUTH_ROUTES = ["/login", "/register"];
+// Daftar route publik ada di lib/routes.ts
 const SESSION_COOKIE = "session_key";
 
 function getRoleFromCookie(request: NextRequest): string | null {
@@ -33,13 +28,6 @@ function getRoleFromCookie(request: NextRequest): string | null {
     } catch (err) {
         return null;
     }
-}
-
-function isPublicRoute(pathname: string) {
-    return (
-        PUBLIC_ROUTES.some((route) => pathname === route) ||
-        PUBLIC_PREFIX_ROUTES.some((route) => pathname.startsWith(route))
-    );
 }
 
 function isAllowed(role: string, pathname: string) {
