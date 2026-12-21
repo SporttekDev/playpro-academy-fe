@@ -40,7 +40,7 @@ export function AttendanceStepper({
                                 step.state === "active" &&
                                     "border-primary bg-primary text-white",
                                 step.state === "pending" &&
-                                    "border-slate-200 bg-white text-slate-400"
+                                    "border-border bg-card text-muted-foreground/70"
                             )}
                         >
                             {step.state === "done" ? <Check className="h-4 w-4" /> : idx + 1}
@@ -48,9 +48,9 @@ export function AttendanceStepper({
                         <span
                             className={cx(
                                 "text-xs font-semibold",
-                                step.state === "done" && "text-emerald-600",
+                                step.state === "done" && "text-emerald-600 dark:text-emerald-400",
                                 step.state === "active" && "text-primary",
-                                step.state === "pending" && "text-slate-400"
+                                step.state === "pending" && "text-muted-foreground/70"
                             )}
                         >
                             {step.label}
@@ -61,7 +61,7 @@ export function AttendanceStepper({
                         <div
                             className={cx(
                                 "mx-2 mb-5 h-0.5 flex-1 rounded-full transition-colors",
-                                hasCheckedIn ? "bg-emerald-500" : "bg-slate-200"
+                                hasCheckedIn ? "bg-emerald-500" : "bg-border"
                             )}
                         />
                     )}

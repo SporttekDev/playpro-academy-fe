@@ -130,7 +130,7 @@ function formatTime(time: string) {
 // Component
 // ─────────────────────────────────────────────
 
-export default function ParentDashboard({ name }: { name: string }) {
+export default function ParentDashboard() {
     const [data, setData] = React.useState<ParentDashboardResponse | null>(null)
     const [loading, setLoading] = React.useState(true)
     const [error, setError] = React.useState("")
@@ -175,7 +175,7 @@ export default function ParentDashboard({ name }: { name: string }) {
     if (loading) {
         return (
             <div className="flex min-h-[50vh] items-center justify-center">
-                <div className="flex items-center gap-3 text-slate-500">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Loading parent dashboard...
                 </div>
@@ -185,7 +185,7 @@ export default function ParentDashboard({ name }: { name: string }) {
 
     if (error || !data) {
         return (
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-400">
                 {error || "Failed to load parent dashboard"}
             </div>
         )
@@ -193,7 +193,7 @@ export default function ParentDashboard({ name }: { name: string }) {
 
     return (
         <div className="space-y-6">
-            <Card className="overflow-hidden rounded-3xl border-slate-200 bg-gradient-to-br from-primary via-primary/90 to-secondary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
+            <Card className="overflow-hidden rounded-3xl border-border bg-gradient-to-br from-primary via-primary/90 to-secondary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
                 <CardHeader className="p-5 sm:p-6 md:p-8">
                     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
                         <div className="min-w-0">
@@ -220,7 +220,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                             <Button
                                 size="lg"
                                 variant="outline"
-                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-primary"
+                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-card hover:text-primary"
                             >
                                 <Bell className="mr-2 h-4 w-4" />
                                 Contact Admin
@@ -241,7 +241,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                             onClick={() => setActiveChildId(child.id)}
                             className={`flex min-w-[240px] items-center gap-3 rounded-[1.5rem] border px-4 py-3 text-left shadow-sm transition ${isActive
                                 ? "border-primary bg-primary text-white"
-                                : "border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5"
+                                : "border-border bg-card text-foreground/80 hover:-translate-y-0.5"
                                 }`}
                         >
                             <Avatar className="h-12 w-12 shrink-0">
@@ -260,7 +260,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                             <div className="min-w-0">
                                 <p className="truncate font-semibold">{child.name}</p>
                                 <p
-                                    className={`text-sm ${isActive ? "text-white/80" : "text-slate-500"
+                                    className={`text-sm ${isActive ? "text-white/80" : "text-muted-foreground"
                                         }`}
                                 >
                                     {child.age} years old
@@ -274,7 +274,7 @@ export default function ParentDashboard({ name }: { name: string }) {
             {activeChild && (
                 <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                     <div className="space-y-6">
-                        <Card className="overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm">
+                        <Card className="overflow-hidden rounded-3xl border-border bg-card shadow-sm">
                             <CardHeader className="p-6">
                                 <SectionTitle
                                     eyebrow="Next Class"
@@ -285,12 +285,12 @@ export default function ParentDashboard({ name }: { name: string }) {
 
                             <CardContent className="p-6 pt-0">
                                 {activeChild.next_class ? (
-                                    <div className="rounded-3xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 p-6">
-                                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">
+                                    <div className="rounded-3xl bg-gradient-to-br from-primary/10 via-card to-secondary/10 p-6">
+                                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                             {formatDate(activeChild.next_class.date)}
                                         </p>
 
-                                        <h3 className="mt-3 text-3xl font-extrabold text-slate-900">
+                                        <h3 className="mt-3 text-3xl font-extrabold text-foreground">
                                             {activeChild.next_class.name}
                                         </h3>
 
@@ -309,14 +309,14 @@ export default function ParentDashboard({ name }: { name: string }) {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                    <div className="rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                         No upcoming class yet
                                     </div>
                                 )}
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                        <Card className="rounded-3xl border-border bg-card shadow-sm">
                             <CardHeader className="p-6">
                                 <SectionTitle
                                     eyebrow="Schedule"
@@ -330,13 +330,13 @@ export default function ParentDashboard({ name }: { name: string }) {
                                     (activeChild.upcoming_schedules ?? []).map((schedule) => (
                                         <div
                                             key={schedule.id}
-                                            className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4"
+                                            className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"
                                         >
                                             <div className="min-w-0">
-                                                <p className="truncate font-semibold text-slate-900">
+                                                <p className="truncate font-semibold text-foreground">
                                                     {schedule.name}
                                                 </p>
-                                                <p className="mt-1 text-sm text-slate-500">
+                                                <p className="mt-1 text-sm text-muted-foreground">
                                                     {formatDate(schedule.date)} •{" "}
                                                     {formatTime(schedule.start_time)} -{" "}
                                                     {formatTime(schedule.end_time)}
@@ -349,7 +349,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                    <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                         No schedules available
                                     </div>
                                 )}
@@ -358,7 +358,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                     </div>
 
                     <div className="space-y-6">
-                        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                        <Card className="rounded-3xl border-border bg-card shadow-sm">
                             <CardHeader className="p-6">
                                 <SectionTitle
                                     eyebrow="Membership"
@@ -368,20 +368,20 @@ export default function ParentDashboard({ name }: { name: string }) {
                             </CardHeader>
 
                             <CardContent className="space-y-4 p-6 pt-0">
-                                <div className="rounded-2xl border border-slate-200 p-5">
+                                <div className="rounded-2xl border border-border p-5">
                                     <div className="flex items-start gap-4">
                                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                                             <CreditCard className="h-5 w-5 text-primary" />
                                         </div>
 
                                         <div className="min-w-0 space-y-2">
-                                            <p className="font-semibold text-slate-900">
+                                            <p className="font-semibold text-foreground">
                                                 {activeChild.membership?.status === "active"
                                                     ? "Membership Active"
                                                     : "No Active Membership"}
                                             </p>
 
-                                            <p className="text-sm text-slate-500">
+                                            <p className="text-sm text-muted-foreground">
                                                 Valid until{" "}
                                                 {activeChild.membership?.valid_until
                                                     ? formatDate(activeChild.membership.valid_until)
@@ -403,7 +403,7 @@ export default function ParentDashboard({ name }: { name: string }) {
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                        <Card className="rounded-3xl border-border bg-card shadow-sm">
                             <CardHeader className="p-6">
                                 <SectionTitle
                                     eyebrow="Child Profile"
@@ -424,30 +424,30 @@ export default function ParentDashboard({ name }: { name: string }) {
                                     </Avatar>
 
                                     <div className="min-w-0">
-                                        <h3 className="truncate text-xl font-bold text-slate-900">
+                                        <h3 className="truncate text-xl font-bold text-foreground">
                                             {activeChild.name}
                                         </h3>
-                                        <p className="text-sm text-slate-500">
+                                        <p className="text-sm text-muted-foreground">
                                             {activeChild.age} years old
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="grid gap-3 pt-2">
-                                    <div className="rounded-2xl bg-slate-50 p-4">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <div className="rounded-2xl bg-muted/50 p-4">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                             Branch
                                         </p>
-                                        <p className="mt-1 font-semibold text-slate-900">
+                                        <p className="mt-1 font-semibold text-foreground">
                                             {activeChild.branch?.name ?? "-"}
                                         </p>
                                     </div>
 
-                                    <div className="rounded-2xl bg-slate-50 p-4">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <div className="rounded-2xl bg-muted/50 p-4">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                             Gender
                                         </p>
-                                        <p className="mt-1 font-semibold capitalize text-slate-900">
+                                        <p className="mt-1 font-semibold capitalize text-foreground">
                                             {activeChild.gender}
                                         </p>
                                     </div>
@@ -455,15 +455,15 @@ export default function ParentDashboard({ name }: { name: string }) {
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-3xl border-dashed border-slate-300 bg-slate-50 shadow-none">
+                        <Card className="rounded-3xl border-dashed border-border bg-muted/50 shadow-none">
                             <CardContent className="flex flex-col items-center justify-center p-10 text-center">
-                                <BookOpen className="h-10 w-10 text-slate-300" />
+                                <BookOpen className="h-10 w-10 text-muted-foreground/50" />
 
-                                <h3 className="mt-4 text-lg font-bold text-slate-900">
+                                <h3 className="mt-4 text-lg font-bold text-foreground">
                                     Coach Notes Coming Soon
                                 </h3>
 
-                                <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+                                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
                                     Feedback dan evaluasi coach akan tampil di sini.
                                 </p>
                             </CardContent>

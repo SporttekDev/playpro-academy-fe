@@ -785,8 +785,8 @@ export default function PlayKidsPage() {
                         />
                     </div>
                 ) : (
-                    <div className="w-12 h-12 flex items-center justify-center bg-gray-100 rounded-full">
-                        <span className="text-xs text-gray-400">No photo</span>
+                    <div className="w-12 h-12 flex items-center justify-center bg-muted rounded-full">
+                        <span className="text-xs text-muted-foreground/70">No photo</span>
                     </div>
                 );
             }
@@ -870,7 +870,7 @@ export default function PlayKidsPage() {
                                     }}
                                     aria-label={`Delete play kid ${playKid.name}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete</TooltipContent>
@@ -949,7 +949,7 @@ export default function PlayKidsPage() {
                                     onClick={() => handleDeleteMembership(membership.id)}
                                     aria-label={`Delete membership ${membership.id}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete</TooltipContent>
@@ -1030,7 +1030,7 @@ export default function PlayKidsPage() {
                                     onClick={() => handleDeleteSession(session.id)}
                                     aria-label={`Delete session ${session.id}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete</TooltipContent>
@@ -1144,26 +1144,26 @@ export default function PlayKidsPage() {
                                     {importResult && (
                                         <div className="space-y-3">
                                             <div className="grid grid-cols-3 gap-2 text-sm">
-                                                <div className="text-center p-2 bg-green-50 rounded">
-                                                    <p className="font-bold text-green-600">{importResult.imported_count}</p>
+                                                <div className="text-center p-2 bg-green-50 dark:bg-green-500/10 rounded">
+                                                    <p className="font-bold text-green-600 dark:text-green-400">{importResult.imported_count}</p>
                                                     <p>Data Baru</p>
                                                 </div>
-                                                <div className="text-center p-2 bg-blue-50 rounded">
-                                                    <p className="font-bold text-blue-600">{importResult.updated_count}</p>
+                                                <div className="text-center p-2 bg-blue-50 dark:bg-blue-500/10 rounded">
+                                                    <p className="font-bold text-blue-600 dark:text-blue-400">{importResult.updated_count}</p>
                                                     <p>Data Diupdate</p>
                                                 </div>
-                                                <div className="text-center p-2 bg-red-50 rounded">
-                                                    <p className="font-bold text-red-600">{importResult.skipped_count}</p>
+                                                <div className="text-center p-2 bg-red-50 dark:bg-red-500/10 rounded">
+                                                    <p className="font-bold text-red-600 dark:text-red-400">{importResult.skipped_count}</p>
                                                     <p>Data Dilewati</p>
                                                 </div>
                                             </div>
 
                                             {importResult.errors.length > 0 && (
                                                 <div>
-                                                    <p className="text-sm font-medium text-red-600 mb-2">Error saat import:</p>
+                                                    <p className="text-sm font-medium text-red-600 dark:text-red-400 mb-2">Error saat import:</p>
                                                     <div className="max-h-32 overflow-y-auto text-sm">
                                                         {importResult.errors.map((error, index) => (
-                                                            <p key={index} className="text-red-600 py-1">• {error}</p>
+                                                            <p key={index} className="text-red-600 dark:text-red-400 py-1">• {error}</p>
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1171,10 +1171,10 @@ export default function PlayKidsPage() {
 
                                             {importResult.warnings.length > 0 && (
                                                 <div>
-                                                    <p className="text-sm font-medium text-yellow-600 mb-2">Peringatan:</p>
+                                                    <p className="text-sm font-medium text-yellow-600 dark:text-yellow-400 mb-2">Peringatan:</p>
                                                     <div className="max-h-32 overflow-y-auto text-sm">
                                                         {importResult.warnings.map((warning, index) => (
-                                                            <p key={index} className="text-yellow-600 py-1">• {warning}</p>
+                                                            <p key={index} className="text-yellow-600 dark:text-yellow-400 py-1">• {warning}</p>
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1329,11 +1329,11 @@ export default function PlayKidsPage() {
                                                 </button>
                                             </div>
                                             {!photoPreview && formData.photo && (
-                                                <span className="text-xs text-gray-500">Current photo</span>
+                                                <span className="text-xs text-muted-foreground">Current photo</span>
                                             )}
                                         </div>
                                     ) : (
-                                        <div className="w-20 h-20 flex items-center justify-center bg-gray-100 rounded border text-sm text-gray-400">
+                                        <div className="w-20 h-20 flex items-center justify-center bg-muted rounded border text-sm text-muted-foreground/70">
                                             No photo
                                         </div>
                                     )}
@@ -1459,7 +1459,7 @@ export default function PlayKidsPage() {
 
                         <TabsContent value="sessions" className="space-y-4">
                             {sessions.length === 0 ? (
-                                <div className="text-center py-8 text-gray-500">
+                                <div className="text-center py-8 text-muted-foreground">
                                     {memberships.length === 0
                                         ? "No memberships found. Please add a membership first."
                                         : "No sessions found for this student"}
@@ -1553,7 +1553,7 @@ export default function PlayKidsPage() {
                                     </div>
                                 </form>
                             ) : (
-                                <div className="border-t pt-4 text-center text-gray-500">
+                                <div className="border-t pt-4 text-center text-muted-foreground">
                                     Please create a membership first before adding sessions
                                 </div>
                             )}

@@ -118,14 +118,14 @@ function toJakartaTime(iso: string | null | undefined) {
 function getStatusStyle(status: CoachAttendanceRow['status']) {
     switch (status) {
         case 'Checked Out':
-            return 'bg-emerald-50 text-emerald-600 border-emerald-200';
+            return 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30';
         case 'Checked In':
-            return 'bg-amber-50 text-amber-600 border-amber-200';
+            return 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30';
         case 'Cancelled':
-            return 'bg-slate-100 text-slate-500 border-slate-200 line-through';
+            return 'bg-muted text-muted-foreground border-border line-through';
         case 'Not Checked In':
         default:
-            return 'bg-rose-50 text-rose-600 border-rose-200';
+            return 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30';
     }
 }
 
@@ -266,7 +266,7 @@ export default function CoachAttendancePage() {
 
     function ManualBadge() {
         return (
-            <Badge variant="outline" className="rounded-full border-indigo-200 bg-indigo-50 text-[10px] text-indigo-600">
+            <Badge variant="outline" className="rounded-full border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 text-[10px] text-indigo-600 dark:text-indigo-400">
                 Manual
             </Badge>
         );
@@ -494,7 +494,7 @@ export default function CoachAttendancePage() {
 
                     {manualTarget && (
                         <div className="space-y-4">
-                            <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">
+                            <p className="rounded-xl bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">
                                 Jam yang Anda isi dipakai apa adanya oleh payroll, termasuk potongan telat bila jam
                                 check-in melewati jadwal. Tindakan ini tercatat di riwayat.
                             </p>

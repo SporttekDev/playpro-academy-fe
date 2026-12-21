@@ -107,7 +107,7 @@ export default function ReschedulesPage() {
                     <div className="flex flex-col gap-1">
                         <span>{row.original.from_coach_name ?? '-'}</span>
                         {row.original.counts_toward_bonus && count > 1 && (
-                            <span className="text-xs text-rose-600">{count}x permintaan bulan ini</span>
+                            <span className="text-xs text-rose-600 dark:text-rose-400">{count}x permintaan bulan ini</span>
                         )}
                     </div>
                 );
@@ -127,8 +127,8 @@ export default function ReschedulesPage() {
                     <Badge
                         className={`rounded-full border ${
                             row.original.counts_toward_bonus
-                                ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                : 'bg-slate-100 text-slate-600 border-slate-200'
+                                ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'
+                                : 'bg-muted text-muted-foreground border-border'
                         }`}
                     >
                         {getRescheduleTypeLabel(row.original.type)}
@@ -206,10 +206,10 @@ export default function ReschedulesPage() {
 
                 <div className="ml-auto flex flex-wrap gap-2 text-sm">
                     <Badge variant="outline" className="rounded-full">Total {stats.total}</Badge>
-                    <Badge className="rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+                    <Badge className="rounded-full border bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30">
                         Dihitung bonus {stats.counted}
                     </Badge>
-                    <Badge className="rounded-full border bg-slate-100 text-slate-600 border-slate-200">
+                    <Badge className="rounded-full border bg-muted text-muted-foreground border-border">
                         Tidak dihitung {stats.notCounted}
                     </Badge>
                 </div>

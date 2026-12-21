@@ -4,7 +4,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
 import {
-    ArrowRight,
     Award,
     BookOpen,
     Goal,
@@ -86,26 +85,6 @@ const trustItems: TrustItem[] = [
 ]
 
 
-const coaches = [
-    {
-        name: "Coach Adrian",
-        role: "Basketball Coach",
-        image:
-            "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-        name: "Coach Michelle",
-        role: "Toddler Development Coach",
-        image:
-            "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-        name: "Coach Kevin",
-        role: "Soccer Coach",
-        image:
-            "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop",
-    },
-]
 
 // Kiri: index 0,1,2 — Kanan: index 3,4,5
 const RADIAL_POSITIONS: {
@@ -233,122 +212,7 @@ function ValueCard({
     )
 }
 
-function TrustCard({
-    item,
-    index,
-}: {
-    item: (typeof trustItems)[number]
-    index: number
-}) {
-    const Icon = item.icon
-    const reduceMotion = useReducedMotion()
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-                duration: reduceMotion ? 0 : 0.35,
-                delay: reduceMotion ? 0 : index * 0.04,
-                ease: "easeOut",
-            }}
-            whileHover={
-                reduceMotion
-                    ? undefined
-                    : {
-                        y: -4,
-                        transition: { duration: 0.15, ease: "easeOut" },
-                    }
-            }
-            className="
-                rounded-[2rem] border border-slate-200/70
-                bg-white p-7 shadow-sm transition-all duration-300
-                hover:shadow-xl
-            "
-        >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/15">
-                <Icon className="h-6 w-6 text-secondary" />
-            </div>
-
-            <h3 className="mt-5 text-xl font-bold text-slate-900">
-                {item.title}
-            </h3>
-
-            <p className="mt-3 leading-relaxed text-slate-600">
-                {item.description}
-            </p>
-        </motion.div>
-    )
-}
-
-function CoachCard({
-    coach,
-    index,
-}: {
-    coach: (typeof coaches)[number]
-    index: number
-}) {
-    const reduceMotion = useReducedMotion()
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{
-                duration: reduceMotion ? 0 : 0.4,
-                delay: reduceMotion ? 0 : index * 0.06,
-                ease: "easeOut",
-            }}
-            whileHover={
-                reduceMotion
-                    ? undefined
-                    : {
-                        y: -5,
-                        transition: { duration: 0.16, ease: "easeOut" },
-                    }
-            }
-            className="
-                group overflow-hidden rounded-[2rem]
-                border border-slate-200/70 bg-white
-                shadow-sm transition-all duration-300
-                hover:shadow-xl
-            "
-        >
-            <div className="relative overflow-hidden">
-                <motion.div
-                    whileHover={
-                        reduceMotion
-                            ? undefined
-                            : {
-                                scale: 1.05,
-                                transition: { duration: 0.5, ease: "easeOut" },
-                            }
-                    }
-                    className="relative h-[380px] w-full"
-                >
-                    <Image
-                        src={coach.image}
-                        alt={coach.name}
-                        fill
-                        className="object-cover"
-                    />
-                </motion.div>
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-            </div>
-
-            <div className="p-6">
-                <h3 className="text-2xl font-bold text-slate-900">
-                    {coach.name}
-                </h3>
-
-                <p className="mt-2 text-slate-600">{coach.role}</p>
-            </div>
-        </motion.div>
-    )
-}
 
 export default function AboutUsPage() {
     const reduceMotion = useReducedMotion()

@@ -126,7 +126,7 @@ export default function AttendanceCheckinPage() {
     if (isLoading) {
         return (
             <div className="flex min-h-[60vh] items-center justify-center">
-                <div className="flex items-center gap-3 text-slate-500">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Memuat status absensi...
                 </div>
@@ -137,7 +137,7 @@ export default function AttendanceCheckinPage() {
     if (loadError || !status) {
         return (
             <div className="mx-auto max-w-md px-4 py-8">
-                <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+                <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-400">
                     Data absensi tidak ditemukan. Coba kembali ke dashboard dan buka ulang halaman ini.
                 </div>
                 <Button variant="outline" className="mt-4 w-full rounded-2xl" onClick={() => router.back()}>
@@ -160,11 +160,11 @@ export default function AttendanceCheckinPage() {
                 <Button variant="outline" size="icon" className="rounded-2xl" onClick={() => router.back()}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <h1 className="text-xl font-bold text-slate-900">Absensi Kelas</h1>
+                <h1 className="text-xl font-bold text-foreground">Absensi Kelas</h1>
             </div>
 
             {/* Info sesi */}
-            <Card className="overflow-hidden rounded-3xl border-slate-200 bg-gradient-to-br from-primary via-primary/95 to-cyan-500 text-white shadow-[0_20px_60px_rgba(59,130,246,0.18)]">
+            <Card className="overflow-hidden rounded-3xl border-border bg-gradient-to-br from-primary via-primary/95 to-cyan-500 text-white shadow-[0_20px_60px_rgba(59,130,246,0.18)]">
                 <CardContent className="space-y-3 p-5">
                     <Badge className="w-fit rounded-full border border-white/20 bg-white/10 px-3 py-1 text-white">
                         {isCancelled ? "Sesi Dibatalkan" : "Jadwal Hari Ini"}
@@ -190,8 +190,8 @@ export default function AttendanceCheckinPage() {
             </Card>
 
             {isCancelled && (
-                <Card className="rounded-3xl border-rose-200 bg-rose-50">
-                    <CardContent className="flex items-start gap-3 p-5 text-sm text-rose-700">
+                <Card className="rounded-3xl border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10">
+                    <CardContent className="flex items-start gap-3 p-5 text-sm text-rose-700 dark:text-rose-400">
                         <Ban className="mt-0.5 h-5 w-5 shrink-0" />
                         <div>
                             <p className="font-semibold">Sesi ini dibatalkan oleh admin.</p>
@@ -204,7 +204,7 @@ export default function AttendanceCheckinPage() {
             )}
 
             {/* Step indicator */}
-            <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+            <Card className="rounded-3xl border-border bg-card shadow-sm">
                 <CardContent className="p-5">
                     <AttendanceStepper hasCheckedIn={hasCheckedIn} hasCheckedOut={hasCheckedOut} />
                 </CardContent>
@@ -216,33 +216,33 @@ export default function AttendanceCheckinPage() {
                     <Link href="/dashboard">Kembali ke Dashboard</Link>
                 </Button>
             ) : hasCheckedOut ? (
-                <Card className="rounded-3xl border-emerald-200 bg-emerald-50">
+                <Card className="rounded-3xl border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10">
                     <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
                         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10">
-                            <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+                            <CheckCircle2 className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
                         </div>
 
                         <div>
-                            <p className="text-lg font-bold text-emerald-800">Absensi selesai</p>
-                            <p className="mt-1 text-sm text-emerald-700">
+                            <p className="text-lg font-bold text-emerald-800 dark:text-emerald-400">Absensi selesai</p>
+                            <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-400">
                                 Durasi mengajar: {formatDuration(status.check_in_at!, status.check_out_at!)}
                             </p>
                         </div>
 
                         <div className="grid w-full grid-cols-2 gap-3">
-                            <div className="rounded-2xl bg-white p-3">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                            <div className="rounded-2xl bg-card p-3">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                                     Check-in
                                 </p>
-                                <p className="mt-1 text-sm font-semibold text-slate-900">
+                                <p className="mt-1 text-sm font-semibold text-foreground">
                                     {formatTime(status.check_in_at!)}
                                 </p>
                             </div>
-                            <div className="rounded-2xl bg-white p-3">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                            <div className="rounded-2xl bg-card p-3">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                                     Check-out
                                 </p>
-                                <p className="mt-1 text-sm font-semibold text-slate-900">
+                                <p className="mt-1 text-sm font-semibold text-foreground">
                                     {formatTime(status.check_out_at!)}
                                 </p>
                             </div>
@@ -254,12 +254,12 @@ export default function AttendanceCheckinPage() {
                     </CardContent>
                 </Card>
             ) : hasCheckedIn ? (
-                <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                <Card className="rounded-3xl border-border bg-card shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-lg">Check-out</CardTitle>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-muted-foreground">
                             Kamu check-in pukul{" "}
-                            <span className="font-semibold text-slate-700">
+                            <span className="font-semibold text-foreground/80">
                                 {formatTime(status.check_in_at!)}
                             </span>
                             . Ambil foto untuk menyelesaikan sesi.
@@ -275,10 +275,10 @@ export default function AttendanceCheckinPage() {
                     </CardContent>
                 </Card>
             ) : (
-                <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                <Card className="rounded-3xl border-border bg-card shadow-sm">
                     <CardHeader>
                         <CardTitle className="text-lg">Check-in</CardTitle>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-muted-foreground">
                             Ambil foto & pastikan lokasi kamu berada di venue.
                         </p>
                     </CardHeader>

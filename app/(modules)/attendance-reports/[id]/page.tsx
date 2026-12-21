@@ -229,22 +229,28 @@ function AttendanceReportFormContent() {
         autoSize(bodyControlRef.current)
     }, [report])
 
+    // Validasi ulang hanya saat field yang divalidasi berubah, bukan setiap object report berganti
+    const hasReport = Boolean(report)
+    const reportIsPresent = Boolean(report?.attendance)
+    const reportMotorik = report?.motorik ?? ''
+    const reportLocomotor = report?.locomotor ?? ''
+    const reportBodyControl = report?.body_control ?? ''
+
     useEffect(() => {
-        if (!report) return
-        const isPresent = Boolean(report.attendance)
+        if (!hasReport) return
         setErrors({
-            motorik: validateField('motorik', report.motorik ?? '', isPresent),
-            locomotor: validateField('locomotor', report.locomotor ?? '', isPresent),
-            body_control: validateField('body_control', report.body_control ?? '', isPresent),
+            motorik: validateField('motorik', reportMotorik, reportIsPresent),
+            locomotor: validateField('locomotor', reportLocomotor, reportIsPresent),
+            body_control: validateField('body_control', reportBodyControl, reportIsPresent),
         })
-    }, [report?.motorik, report?.locomotor, report?.body_control, report?.attendance])
+    }, [hasReport, reportIsPresent, reportMotorik, reportLocomotor, reportBodyControl])
 
     const fieldClass = (errorMsg: string, disabled: boolean) =>
         `min-h-[80px] resize-none rounded-md border px-3 py-2 focus:outline-none focus:ring-2 ${disabled
-            ? 'border-gray-200 bg-muted text-muted-foreground cursor-not-allowed'
+            ? 'border-border bg-muted text-muted-foreground cursor-not-allowed'
             : errorMsg
                 ? 'border-red-500 ring-red-200'
-                : 'border-gray-200 ring-emerald-300'
+                : 'border-border ring-emerald-300'
         }`
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -464,7 +470,7 @@ function AttendanceReportFormContent() {
                 {/* Right: Form */}
                 <main className="md:col-span-2">
                     {isFilledByOtherCoach && (
-                        <div className="mb-4 p-3 rounded-md bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
+                        <div className="mb-4 p-3 rounded-md bg-yellow-50 dark:bg-yellow-500/10 border border-yellow-200 dark:border-yellow-500/30 text-sm text-yellow-800 dark:text-yellow-400">
                             This report has already been submitted by{' '}
                             <span className="font-semibold">{report.coach?.user?.name}</span>. You cannot edit it.
                         </div>
@@ -537,13 +543,13 @@ function AttendanceReportFormContent() {
                                         />
                                         <div className="flex justify-between text-xs">
                                             {errors.motorik ? (
-                                                <p role="alert" className="text-red-600">{errors.motorik}</p>
+                                                <p role="alert" className="text-red-600 dark:text-red-400">{errors.motorik}</p>
                                             ) : !isPresent ? (
                                                 <p className="text-muted-foreground italic">Not required when absent.</p>
                                             ) : (
                                                 <span />
                                             )}
-                                            <span className={errors.motorik ? 'text-red-600' : 'text-gray-500'}>
+                                            <span className={errors.motorik ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}>
                                                 {len(report.motorik)}/{MAX_CHARS}
                                             </span>
                                         </div>
@@ -577,13 +583,13 @@ function AttendanceReportFormContent() {
                                         />
                                         <div className="flex justify-between text-xs">
                                             {errors.locomotor ? (
-                                                <p role="alert" className="text-red-600">{errors.locomotor}</p>
+                                                <p role="alert" className="text-red-600 dark:text-red-400">{errors.locomotor}</p>
                                             ) : !isPresent ? (
                                                 <p className="text-muted-foreground italic">Not required when absent.</p>
                                             ) : (
                                                 <span />
                                             )}
-                                            <span className={errors.locomotor ? 'text-red-600' : 'text-gray-500'}>
+                                            <span className={errors.locomotor ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}>
                                                 {len(report.locomotor)}/{MAX_CHARS}
                                             </span>
                                         </div>
@@ -617,13 +623,13 @@ function AttendanceReportFormContent() {
                                         />
                                         <div className="flex justify-between text-xs">
                                             {errors.body_control ? (
-                                                <p role="alert" className="text-red-600">{errors.body_control}</p>
+                                                <p role="alert" className="text-red-600 dark:text-red-400">{errors.body_control}</p>
                                             ) : !isPresent ? (
                                                 <p className="text-muted-foreground italic">Not required when absent.</p>
                                             ) : (
                                                 <span />
                                             )}
-                                            <span className={errors.body_control ? 'text-red-600' : 'text-gray-500'}>
+                                            <span className={errors.body_control ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}>
                                                 {len(report.body_control)}/{MAX_CHARS}
                                             </span>
                                         </div>

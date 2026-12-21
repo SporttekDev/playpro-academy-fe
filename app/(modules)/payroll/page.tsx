@@ -138,7 +138,7 @@ function buildItemColumns(options: {
 
                 if (r.status === 'no_show') {
                     return (
-                        <div className="text-xs text-rose-600">
+                        <div className="text-xs text-rose-600 dark:text-rose-400">
                             No-show {formatRupiah(r.no_show_deduction)}
                         </div>
                     );
@@ -155,21 +155,21 @@ function buildItemColumns(options: {
                             <span className="text-muted-foreground">({r.base_rate_note})</span>
                         </div>
                         {r.license_allowance > 0 && (
-                            <div className="text-emerald-600">+ License {formatRupiah(r.license_allowance)}</div>
+                            <div className="text-emerald-600 dark:text-emerald-400">+ License {formatRupiah(r.license_allowance)}</div>
                         )}
                         {r.license_allowance === 0 && r.license_note && (
-                            <div className="text-amber-600">No license allowance: {r.license_note}</div>
+                            <div className="text-amber-600 dark:text-amber-400">No license allowance: {r.license_note}</div>
                         )}
                         {r.transport_allowance > 0 && (
-                            <div className="text-emerald-600">+ Transport {formatRupiah(r.transport_allowance)}</div>
+                            <div className="text-emerald-600 dark:text-emerald-400">+ Transport {formatRupiah(r.transport_allowance)}</div>
                         )}
                         {r.late_deduction < 0 && (
-                            <div className="text-rose-600">
+                            <div className="text-rose-600 dark:text-rose-400">
                                 - Late {r.late_minutes}m {formatRupiah(Math.abs(r.late_deduction))}
                             </div>
                         )}
                         {r.attire_deduction < 0 && (
-                            <div className="text-rose-600">- Attire {formatRupiah(Math.abs(r.attire_deduction))}</div>
+                            <div className="text-rose-600 dark:text-rose-400">- Attire {formatRupiah(Math.abs(r.attire_deduction))}</div>
                         )}
                     </div>
                 );
@@ -190,7 +190,7 @@ function buildItemColumns(options: {
                 }
 
                 return (
-                    <ul className="space-y-0.5 text-xs text-rose-600">
+                    <ul className="space-y-0.5 text-xs text-rose-600 dark:text-rose-400">
                         {items.map((v, index) => (
                             <li key={`${v.type}-${index}`} className="leading-snug">
                                 {describeViolation(v)}
@@ -207,7 +207,7 @@ function buildItemColumns(options: {
         header: 'Total',
         cell: ({ row }) => (
             <span
-                className={`whitespace-nowrap ${row.original.total < 0 ? 'text-rose-600 font-semibold' : 'font-semibold'}`}
+                className={`whitespace-nowrap ${row.original.total < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'font-semibold'}`}
             >
                 {formatRupiah(row.original.total)}
             </span>
@@ -335,7 +335,7 @@ function BreakdownView({
             </div>
 
             {breakdown.upcoming_sessions > 0 && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-700">
+                <div className="rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 p-3 text-sm text-sky-700 dark:text-sky-400">
                     {breakdown.upcoming_sessions} session(s) have not ended yet. They are not included in the total
                     {canManage ? ' and they block finalizing.' : '.'}
                 </div>
@@ -351,7 +351,7 @@ function BreakdownView({
                 <div className="min-w-0 rounded-2xl border p-4">
                     <p className="text-xs text-muted-foreground">Discipline bonus</p>
                     <p
-                        className={`text-lg font-semibold ${breakdown.discipline_bonus_eligible ? 'text-emerald-600' : 'text-muted-foreground'
+                        className={`text-lg font-semibold ${breakdown.discipline_bonus_eligible ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'
                             }`}
                     >
                         {breakdown.discipline_bonus_eligible
@@ -365,7 +365,7 @@ function BreakdownView({
                         </p>
                     )}
                     {breakdown.discipline_bonus_provisional && (
-                        <p className="text-xs text-sky-600">Provisional: sessions still pending</p>
+                        <p className="text-xs text-sky-600 dark:text-sky-400">Provisional: sessions still pending</p>
                     )}
                     {!breakdown.discipline_bonus_eligible && breakdown.discipline_bonus_reason && (
                         <p className="text-xs text-muted-foreground">
@@ -404,7 +404,7 @@ function BreakdownView({
                     <div className="flex items-start justify-between gap-2">
                         <div>
                             <p className="text-xs text-muted-foreground">Cash advance</p>
-                            <p className={`text-lg font-semibold ${advanceApplied > 0 ? 'text-rose-600' : ''}`}>
+                            <p className={`text-lg font-semibold ${advanceApplied > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>
                                 {advanceApplied > 0 ? `-${formatRupiah(advanceApplied)}` : 'None'}
                             </p>
                         </div>
@@ -422,7 +422,7 @@ function BreakdownView({
                         )}
                     </div>
                     {advanceShortfall > 0 && (
-                        <p className="text-xs text-amber-600">
+                        <p className="text-xs text-amber-600 dark:text-amber-400">
                             Salary is too low: {formatRupiah(advanceShortfall)} of the{' '}
                             {formatRupiah(advanceRequested)} advance is not deducted.
                         </p>
@@ -437,7 +437,7 @@ function BreakdownView({
 
                 <div className="min-w-0 rounded-2xl border p-4">
                     <p className="text-xs text-muted-foreground">Reschedules this month</p>
-                    <p className={`text-lg font-semibold ${overLimit ? 'text-rose-600' : ''}`}>
+                    <p className={`text-lg font-semibold ${overLimit ? 'text-rose-600 dark:text-rose-400' : ''}`}>
                         {breakdown.reschedule_count} / {breakdown.reschedule_limit}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -472,8 +472,8 @@ function BreakdownView({
                                         </span>
                                         <Badge
                                             className={`rounded-full border ${r.counts_toward_bonus
-                                                ? 'bg-amber-50 text-amber-600 border-amber-200'
-                                                : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'
+                                                : 'bg-muted text-muted-foreground border-border'
                                                 }`}
                                         >
                                             {getRescheduleTypeLabel(r.type)}
@@ -500,7 +500,7 @@ function BreakdownView({
                         ) : isLoadingAudit ? (
                             <div className="space-y-2">
                                 {Array.from({ length: 3 }).map((_, i) => (
-                                    <div key={i} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+                                    <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
                                 ))}
                             </div>
                         ) : audit.length === 0 ? (
@@ -914,7 +914,7 @@ export default function PayrollPage() {
             accessorKey: 'total_amount',
             header: 'Total Salary',
             cell: ({ row }) => (
-                <span className={row.original.total_amount < 0 ? 'font-semibold text-rose-600' : ''}>
+                <span className={row.original.total_amount < 0 ? 'font-semibold text-rose-600 dark:text-rose-400' : ''}>
                     {formatRupiah(row.original.total_amount)}
                 </span>
             ),
@@ -1393,7 +1393,7 @@ export default function PayrollPage() {
                         {isLoadingSettings ? (
                             <div className="space-y-3 py-2">
                                 {Array.from({ length: 6 }).map((_, i) => (
-                                    <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+                                    <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />
                                 ))}
                             </div>
                         ) : (

@@ -15,7 +15,7 @@ export default function MetricCard({
     trend?: string
 }) {
     return (
-        <Card className="overflow-hidden rounded-2xl border-slate-200 bg-white shadow-sm">
+        <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
             <CardHeader className="space-y-4 p-6">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
@@ -23,22 +23,22 @@ export default function MetricCard({
                     </div>
 
                     {trend ? (
-                        <Badge className="rounded-full bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10">
+                        <Badge className="rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10">
                             {trend}
                         </Badge>
                     ) : null}
                 </div>
 
                 <div>
-                    <CardDescription className="text-sm text-slate-500">
+                    <CardDescription className="text-sm text-muted-foreground">
                         {title}
                     </CardDescription>
 
-                    <CardTitle className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                    <CardTitle className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
                         {value}
                     </CardTitle>
 
-                    <p className="mt-2 text-xs font-medium text-slate-500">{note}</p>
+                    <p className="mt-2 text-xs font-medium text-muted-foreground">{note}</p>
                 </div>
             </CardHeader>
         </Card>

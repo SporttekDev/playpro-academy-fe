@@ -2,20 +2,13 @@
 
 import * as React from "react"
 import {
-    AlertTriangle,
     ArrowRight,
-    BadgeCheck,
-    BookOpen,
     CalendarDays,
     CheckCircle2,
     ClipboardList,
-    CreditCard,
     Loader2,
-    MapPin,
-    MessageCircle,
     Target,
     Users,
-    UserRound,
 } from "lucide-react"
 
 import { Badge } from "../ui/badge"
@@ -120,7 +113,7 @@ function shortenTitle(title: string) {
 // Component
 // ─────────────────────────────────────────────
 
-export default function CoachDashboard({ name }: { name: string }) {
+export default function CoachDashboard() {
     const [data, setData] = React.useState<CoachDashboardResponse | null>(null)
     const [loading, setLoading] = React.useState(true)
     const [error, setError] = React.useState("")
@@ -161,7 +154,7 @@ export default function CoachDashboard({ name }: { name: string }) {
     if (loading) {
         return (
             <div className="flex min-h-[50vh] items-center justify-center">
-                <div className="flex items-center gap-3 text-slate-500">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Loading coach dashboard...
                 </div>
@@ -171,7 +164,7 @@ export default function CoachDashboard({ name }: { name: string }) {
 
     if (error || !data) {
         return (
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-400">
                 {error || "Failed to load coach dashboard"}
             </div>
         )
@@ -184,7 +177,7 @@ export default function CoachDashboard({ name }: { name: string }) {
 
     return (
         <div className="space-y-6">
-            <Card className="overflow-hidden rounded-3xl border-slate-200 bg-gradient-to-br from-primary via-primary/95 to-cyan-500 text-white shadow-[0_20px_60px_rgba(59,130,246,0.18)]">
+            <Card className="overflow-hidden rounded-3xl border-border bg-gradient-to-br from-primary via-primary/95 to-cyan-500 text-white shadow-[0_20px_60px_rgba(59,130,246,0.18)]">
                 <CardHeader className="p-5 sm:p-6 md:p-8">
                     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
                         <div className="flex items-start gap-3 sm:gap-4">
@@ -225,7 +218,7 @@ export default function CoachDashboard({ name }: { name: string }) {
                             <Button
                                 size="lg"
                                 variant="outline"
-                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-primary"
+                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-card hover:text-primary"
                             >
                                 View Schedule
                             </Button>
@@ -267,7 +260,7 @@ export default function CoachDashboard({ name }: { name: string }) {
 
             <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="space-y-6">
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Live"
@@ -278,16 +271,16 @@ export default function CoachDashboard({ name }: { name: string }) {
 
                         <CardContent className="p-6 pt-0">
                             {ongoingClass ? (
-                                <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
+                                <div className="rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-emerald-700">
+                                            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                                                 {ongoingClass.time} - {ongoingClass.end_time}
                                             </p>
-                                            <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
+                                            <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-foreground sm:text-2xl">
                                                 {shortenTitle(ongoingClass.title)}
                                             </h3>
-                                            <p className="mt-2 text-sm text-slate-600">
+                                            <p className="mt-2 text-sm text-muted-foreground">
                                                 {buildScheduleMeta(ongoingClass)}
                                             </p>
                                         </div>
@@ -306,14 +299,14 @@ export default function CoachDashboard({ name }: { name: string }) {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No class ongoing right now
                                 </div>
                             )}
                         </CardContent>
                     </Card>
 
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Today"
@@ -327,7 +320,7 @@ export default function CoachDashboard({ name }: { name: string }) {
                                 data.today_classes.map((item) => (
                                     <div
                                         key={item.id}
-                                        className="flex flex-col gap-3 rounded-2xl border border-slate-100 p-3 sm:flex-row sm:items-center sm:border-0 sm:p-0"
+                                        className="flex flex-col gap-3 rounded-2xl border border-border p-3 sm:flex-row sm:items-center sm:border-0 sm:p-0"
                                     >
                                         <div className="min-w-0 flex-1">
                                             <ScheduleRow
@@ -350,7 +343,7 @@ export default function CoachDashboard({ name }: { name: string }) {
                                     </div>
                                 ))
                             ) : (
-                                <div className="rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No schedules assigned for today
                                 </div>
                             )}
@@ -359,7 +352,7 @@ export default function CoachDashboard({ name }: { name: string }) {
                 </div>
 
                 <div className="space-y-6">
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Follow Up"
@@ -373,18 +366,18 @@ export default function CoachDashboard({ name }: { name: string }) {
                                 data.students_to_review.map((item) => (
                                     <div
                                         key={item.id}
-                                        className="rounded-2xl border border-slate-200 bg-white p-4"
+                                        className="rounded-2xl border border-border bg-card p-4"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
-                                                <p className="font-semibold text-slate-900">
+                                                <p className="font-semibold text-foreground">
                                                     {item.name}
                                                 </p>
-                                                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                                                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                                                     {item.note}
                                                 </p>
                                                 {(item.schedule_name || item.venue_name) && (
-                                                    <p className="mt-2 text-xs text-slate-400">
+                                                    <p className="mt-2 text-xs text-muted-foreground/70">
                                                         {item.schedule_name}
                                                         {item.schedule_name && item.venue_name ? " • " : ""}
                                                         {item.venue_name}
@@ -399,14 +392,14 @@ export default function CoachDashboard({ name }: { name: string }) {
                                     </div>
                                 ))
                             ) : (
-                                <div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No students to review right now
                                 </div>
                             )}
                         </CardContent>
                     </Card>
 
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Coach Profile"
@@ -416,32 +409,32 @@ export default function CoachDashboard({ name }: { name: string }) {
                         </CardHeader>
 
                         <CardContent className="space-y-4 p-6 pt-0">
-                            <div className="rounded-2xl bg-slate-50 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <div className="rounded-2xl bg-muted/50 p-4">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                     Name
                                 </p>
-                                <p className="mt-1 font-semibold text-slate-900">
+                                <p className="mt-1 font-semibold text-foreground">
                                     {data.coach.name}
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-slate-50 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <div className="rounded-2xl bg-muted/50 p-4">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                     Description
                                 </p>
-                                <p className="mt-1 font-semibold text-slate-900">
+                                <p className="mt-1 font-semibold text-foreground">
                                     {data.coach.description ?? "-"}
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-slate-50 p-4">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <div className="rounded-2xl bg-muted/50 p-4">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                     Contact
                                 </p>
-                                <p className="mt-1 break-words font-semibold text-slate-900">
+                                <p className="mt-1 break-words font-semibold text-foreground">
                                     {data.coach.email}
                                 </p>
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-muted-foreground">
                                     {data.coach.phone ?? "-"}
                                 </p>
                             </div>

@@ -68,10 +68,10 @@ export function NavUser({
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-            <div className="h-8 w-8 animate-pulse rounded-lg bg-gray-200" />
+            <div className="h-8 w-8 animate-pulse rounded-lg bg-muted" />
             <div className="ml-2 flex-1 space-y-1.5">
-              <div className="h-3.5 w-24 animate-pulse rounded bg-gray-200" />
-              <div className="h-3 w-32 animate-pulse rounded bg-gray-100" />
+              <div className="h-3.5 w-24 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-32 animate-pulse rounded bg-muted" />
             </div>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -90,7 +90,7 @@ export function NavUser({
   try {
     const raw = Cookies.get("session_key")
     if (raw) role = JSON.parse(raw)?.role ?? null
-  } catch (_) {}
+  } catch {}
 
   const initials = display.name
     .split(" ")

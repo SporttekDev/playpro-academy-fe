@@ -218,15 +218,6 @@ export function ReportPDF({ report }: ReportPDFProps) {
             : item.class_name;
     };
 
-    // Ringkasan bulan ini (hanya dari sesi yang dihadiri)
-    const classLabels = Array.from(new Set(sortedAttendance.map(classLabelOf)));
-    const ratings = sortedAttendance
-        .map((item) => item.overall)
-        .filter((v): v is number => typeof v === 'number');
-    const average = ratings.length ? ratings.reduce((sum, v) => sum + v, 0) / ratings.length : null;
-    const averageText = average !== null ? average.toFixed(1).replace('.', ',') : '-';
-    const firstName = kid.nick_name?.trim() || kid.name.split(' ')[0];
-
     const comfortable = sortedAttendance.length <= 1;
     const ui = comfortable ? UI.comfortable : UI.compact;
 
@@ -259,7 +250,7 @@ export function ReportPDF({ report }: ReportPDFProps) {
     );
 
     return (
-        <div className="w-full bg-white text-slate-800">
+        <div className="light w-full bg-white text-slate-800">
             {/* ============ HEADER (hanya di halaman 1 saat jadi PDF) ============ */}
             {comfortable ? (
                 <header data-pdf="header" className="bg-[#1f3d56] text-white px-10 pt-6 pb-8">

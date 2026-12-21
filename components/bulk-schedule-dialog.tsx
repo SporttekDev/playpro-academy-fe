@@ -468,7 +468,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
 
                 {result ? (
                     <div className="space-y-4">
-                        <div className="rounded-xl border bg-emerald-50 p-4 text-sm text-emerald-800">
+                        <div className="rounded-xl border bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-400">
                             <span className="font-semibold">{result.created}</span> schedule(s) created
                             {result.skipped.length > 0 && (
                                 <>
@@ -487,7 +487,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                             <span>
                                                 {dayLabel(s.date)} · {s.start_time}-{s.end_time} · {s.class} · {s.venue}
                                             </span>
-                                            <span className="text-xs text-amber-600">
+                                            <span className="text-xs text-amber-600 dark:text-amber-400">
                                                 {SKIP_REASONS[s.reason] ?? s.reason}
                                             </span>
                                         </div>
@@ -525,7 +525,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                 <Label>End date</Label>
                                 <DatePicker value={rangeEnd} onChange={setRangeEnd} modal={true} />
                             </div>
-                            {rangeError && <p className="text-xs text-red-600 sm:col-span-3">{rangeError}</p>}
+                            {rangeError && <p className="text-xs text-red-600 dark:text-red-400 sm:col-span-3">{rangeError}</p>}
                         </div>
 
                         {!branchId ? (
@@ -585,7 +585,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                                         disabled={slots.length === 1}
                                                         onClick={() => setSlots((p) => p.filter((s) => s.key !== slot.key))}
                                                     >
-                                                        <IconTrash className="w-4 h-4 text-red-600" />
+                                                        <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                                     </Button>
                                                 </div>
                                             </div>
@@ -665,7 +665,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                             </div>
 
                                             {slot.start_time && slot.end_time && slot.end_time <= slot.start_time && (
-                                                <p className="text-xs text-red-600">End time must be after start time</p>
+                                                <p className="text-xs text-red-600 dark:text-red-400">End time must be after start time</p>
                                             )}
                                         </div>
                                     ))}
@@ -684,7 +684,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                         </Button>
                                         {templates.some((t) => t.name === templateName.trim()) && (
                                             <Button type="button" variant="ghost" size="sm" onClick={handleDeleteTemplate}>
-                                                <IconTrash className="w-4 h-4 text-red-600" /> Delete template
+                                                <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" /> Delete template
                                             </Button>
                                         )}
                                     </div>
@@ -811,7 +811,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                                 const cls = classById.get(r.class_id);
 
                                                 return (
-                                                    <div key={r.id} className={err ? 'bg-red-50/60' : undefined}>
+                                                    <div key={r.id} className={err ? 'bg-red-50/60 dark:bg-red-500/10' : undefined}>
                                                         <div className="flex items-center justify-between gap-2 px-3 py-1.5">
                                                             <span className="min-w-0">
                                                                 <span className="font-medium">{r.date ? dayLabel(r.date) : '—'}</span>
@@ -819,11 +819,11 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                                                 {r.start_time || '--:--'}-{r.end_time || '--:--'} ·{' '}
                                                                 {cls?.name ?? 'No class'} · {venueById.get(r.venue_id)?.name ?? 'No venue'} · quota {r.quota}
                                                                 {r.problem === 'ambiguous' && (
-                                                                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-amber-600" title="More than one class matches; the first was used">
+                                                                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400" title="More than one class matches; the first was used">
                                                                         <IconAlertTriangle className="w-3 h-3" /> check class
                                                                     </span>
                                                                 )}
-                                                                {err && <span className="ml-2 text-xs text-red-600">{err}</span>}
+                                                                {err && <span className="ml-2 text-xs text-red-600 dark:text-red-400">{err}</span>}
                                                             </span>
                                                             <span className="flex shrink-0 gap-1">
                                                                 <Button
@@ -903,7 +903,7 @@ export function BulkScheduleDialog({ open, onOpenChange, branches, classes, venu
                                     )}
 
                                     {validRows.length > MAX_ITEMS && (
-                                        <p className="text-xs text-red-600">
+                                        <p className="text-xs text-red-600 dark:text-red-400">
                                             Too many schedules ({validRows.length}). The limit is {MAX_ITEMS} per input.
                                         </p>
                                     )}

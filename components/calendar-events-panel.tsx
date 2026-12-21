@@ -163,7 +163,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
                         <Label>End date (optional, for several days)</Label>
                         <DatePicker value={endDate} onChange={setEndDate} modal={true} />
                     </div>
-                    {rangeError && <p className="text-xs text-red-600 sm:col-span-2">{rangeError}</p>}
+                    {rangeError && <p className="text-xs text-red-600 dark:text-red-400 sm:col-span-2">{rangeError}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -211,7 +211,7 @@ export function CalendarEventsPanel({ branches, categories, events, onChanged }:
                                     {e.note && <p className="text-muted-foreground">{e.note}</p>}
                                 </div>
                                 <Button type="button" variant="ghost" size="icon-sm" title="Delete" onClick={() => handleDelete(e)}>
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </div>
                         ))}

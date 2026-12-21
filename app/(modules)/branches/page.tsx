@@ -220,7 +220,7 @@ export default function BranchesPage() {
                                     }}
                                     aria-label={`Delete branch ${branch.name}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">
