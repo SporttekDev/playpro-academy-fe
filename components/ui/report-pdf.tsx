@@ -259,7 +259,7 @@ export function ReportPDF({ report }: ReportPDFProps) {
     );
 
     return (
-        <div className="w-full bg-white text-slate-800">
+        <div className="light w-full bg-white text-slate-800">
             {/* ============ HEADER (hanya di halaman 1 saat jadi PDF) ============ */}
             {comfortable ? (
                 <header data-pdf="header" className="bg-[#1f3d56] text-white px-10 pt-6 pb-8">

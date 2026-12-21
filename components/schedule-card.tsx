@@ -194,6 +194,8 @@ export function ScheduleCard({ model }: { model: CardModel }) {
     return (
         <div
             data-schedule-card
+            // light: kartu diekspor ke PNG, jadi harus tetap terang walau panel dalam dark mode
+            className="light text-foreground"
             style={{
                 position: 'relative',
                 width: CARD_WIDTH,
