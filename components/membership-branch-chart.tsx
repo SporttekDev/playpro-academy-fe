@@ -41,7 +41,7 @@ export default function MembershipBranchChart({ data }: Props) {
     }))
 
     return (
-        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+        <Card className="rounded-3xl border-border bg-card shadow-sm">
             <CardHeader className="p-6">
                 <SectionTitle
                     eyebrow="Analytics"

@@ -857,7 +857,7 @@ export default function SchedulesPage() {
                 row.original.status === 'cancelled' ? (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Badge className="rounded-full border bg-rose-50 text-rose-600 border-rose-200">
+                            <Badge className="rounded-full border bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30">
                                 Cancelled
                             </Badge>
                         </TooltipTrigger>
@@ -866,7 +866,7 @@ export default function SchedulesPage() {
                         </TooltipContent>
                     </Tooltip>
                 ) : (
-                    <Badge className="rounded-full border bg-emerald-50 text-emerald-600 border-emerald-200">
+                    <Badge className="rounded-full border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30">
                         Scheduled
                     </Badge>
                 ),
@@ -905,9 +905,9 @@ export default function SchedulesPage() {
                                     }
                                 >
                                     {cancelled ? (
-                                        <IconArrowBackUp className="w-4 h-4 text-emerald-600" />
+                                        <IconArrowBackUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                     ) : (
-                                        <IconBan className="w-4 h-4 text-amber-600" />
+                                        <IconBan className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                                     )}
                                 </Button>
                             </TooltipTrigger>
@@ -923,7 +923,7 @@ export default function SchedulesPage() {
                                         setIsDeleteDialogOpen(true);
                                     }}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete (prefer Cancel to keep history)</TooltipContent>
@@ -990,7 +990,7 @@ export default function SchedulesPage() {
                                     disabled={locked || checkedIn}
                                     onClick={() => openReschedule(cs, 'replace')}
                                 >
-                                    <IconArrowsExchange className="w-4 h-4 text-blue-600" />
+                                    <IconArrowsExchange className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">
@@ -1005,7 +1005,7 @@ export default function SchedulesPage() {
                                     disabled={locked || checkedIn}
                                     onClick={() => openReschedule(cs, 'remove')}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">
@@ -1091,7 +1091,7 @@ export default function SchedulesPage() {
                                         setIsDeleteDialogOpen(true);
                                     }}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete</TooltipContent>
@@ -1307,7 +1307,7 @@ export default function SchedulesPage() {
                     </DialogHeader>
 
                     {isActiveCancelled && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-400">
                             This session is cancelled
                             {activeSchedule?.cancel_reason ? ` (${activeSchedule.cancel_reason})` : ''}. Coaches and play
                             kids can no longer be added. Reactivate it from the schedule list to make changes.
@@ -1490,7 +1490,7 @@ export default function SchedulesPage() {
                                 <p className="text-xs text-muted-foreground">{selectedRescheduleType.hint}</p>
                             )}
                             {rescheduleForm.type === 'coach_request' && priorRequests !== null && (
-                                <p className="text-xs text-amber-600">
+                                <p className="text-xs text-amber-600 dark:text-amber-400">
                                     {rescheduleCoachName} already has {priorRequests} coach-requested reschedule(s) in this
                                     session&apos;s month. This one will be recorded on top of that.
                                 </p>

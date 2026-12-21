@@ -78,7 +78,7 @@ export default function PayslipsPage() {
             accessorKey: 'total_amount',
             header: 'Total Diterima',
             cell: ({ row }) => (
-                <span className={row.original.total_amount < 0 ? 'font-semibold text-rose-600' : 'font-medium'}>
+                <span className={row.original.total_amount < 0 ? 'font-semibold text-rose-600 dark:text-rose-400' : 'font-medium'}>
                     {formatRupiah(row.original.total_amount)}
                 </span>
             ),

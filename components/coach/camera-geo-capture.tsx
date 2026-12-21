@@ -274,7 +274,7 @@ export function CameraGeoCapture({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="rounded-xl text-slate-900"
+                            className="rounded-xl text-foreground"
                             onClick={startCamera}
                         >
                             Coba Lagi
@@ -291,40 +291,40 @@ export function CameraGeoCapture({
             </div>
 
             {/* Status lokasi */}
-            <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-4">
                 <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                         locationError
-                            ? "bg-rose-100"
+                            ? "bg-rose-100 dark:bg-rose-500/15"
                             : location
-                              ? "bg-emerald-100"
+                              ? "bg-emerald-100 dark:bg-emerald-500/15"
                               : "bg-primary/10"
                     }`}
                 >
                     <MapPin
                         className={`h-4 w-4 ${
-                            locationError ? "text-rose-600" : location ? "text-emerald-600" : "text-primary"
+                            locationError ? "text-rose-600 dark:text-rose-400" : location ? "text-emerald-600 dark:text-emerald-400" : "text-primary"
                         }`}
                     />
                 </div>
 
                 <div className="min-w-0">
                     {isLocating ? (
-                        <span className="flex items-center gap-2 text-sm text-slate-500">
+                        <span className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             Mendapatkan lokasi kamu...
                         </span>
                     ) : locationError ? (
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-rose-600">Lokasi tidak tersedia</p>
+                                <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">Lokasi tidak tersedia</p>
                                 <p className="text-xs text-rose-500">{locationError}</p>
                             </div>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="shrink-0 rounded-xl border-rose-200 text-rose-600 hover:bg-rose-50"
+                                className="shrink-0 rounded-xl border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                                 onClick={requestLocation}
                             >
                                 Coba Lagi
@@ -332,8 +332,8 @@ export function CameraGeoCapture({
                         </div>
                     ) : location ? (
                         <div>
-                            <p className="text-sm font-semibold text-slate-800">Lokasi terdeteksi</p>
-                            <p className="text-xs text-slate-500">Akurasi ±{Math.round(location.accuracy)}m</p>
+                            <p className="text-sm font-semibold text-foreground">Lokasi terdeteksi</p>
+                            <p className="text-xs text-muted-foreground">Akurasi ±{Math.round(location.accuracy)}m</p>
                         </div>
                     ) : null}
                 </div>

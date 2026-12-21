@@ -423,7 +423,7 @@ function AttendanceReportsContent() {
 
                 if (isScheduleOver(r)) {
                     return (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-600 dark:text-red-400">
                             <IconAlertTriangle size={12} />
                             Not Submitted
                         </span>
@@ -431,7 +431,7 @@ function AttendanceReportsContent() {
                 }
 
                 return (
-                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-500">
+                    <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
                         Awaiting class
                     </span>
                 );
@@ -542,7 +542,7 @@ function AttendanceReportsContent() {
                         className={`h-9 px-3 text-sm font-normal ${
                             onlyOverdue
                                 ? 'bg-red-600 text-white hover:bg-red-700'
-                                : 'border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700'
+                                : 'border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400'
                         }`}
                     >
                         <IconAlertTriangle size={16} />
@@ -615,35 +615,35 @@ function AttendanceReportsContent() {
                                         {importResult && (
                                             <div className="space-y-3">
                                                 <div className="grid grid-cols-3 gap-2 text-sm">
-                                                    <div className="text-center p-2 bg-green-50 rounded">
-                                                        <p className="font-bold text-green-600">{importResult.imported_count}</p>
+                                                    <div className="text-center p-2 bg-green-50 dark:bg-green-500/10 rounded">
+                                                        <p className="font-bold text-green-600 dark:text-green-400">{importResult.imported_count}</p>
                                                         <p>New</p>
                                                     </div>
-                                                    <div className="text-center p-2 bg-blue-50 rounded">
-                                                        <p className="font-bold text-blue-600">{importResult.updated_count}</p>
+                                                    <div className="text-center p-2 bg-blue-50 dark:bg-blue-500/10 rounded">
+                                                        <p className="font-bold text-blue-600 dark:text-blue-400">{importResult.updated_count}</p>
                                                         <p>Updated</p>
                                                     </div>
-                                                    <div className="text-center p-2 bg-red-50 rounded">
-                                                        <p className="font-bold text-red-600">{importResult.skipped_count}</p>
+                                                    <div className="text-center p-2 bg-red-50 dark:bg-red-500/10 rounded">
+                                                        <p className="font-bold text-red-600 dark:text-red-400">{importResult.skipped_count}</p>
                                                         <p>Skipped</p>
                                                     </div>
                                                 </div>
                                                 {importResult.errors.length > 0 && (
                                                     <div>
-                                                        <p className="text-sm font-medium text-red-600 mb-2">Import errors:</p>
+                                                        <p className="text-sm font-medium text-red-600 dark:text-red-400 mb-2">Import errors:</p>
                                                         <div className="max-h-32 overflow-y-auto text-sm">
                                                             {importResult.errors.map((error, index) => (
-                                                                <p key={index} className="text-red-600 py-1">• {error}</p>
+                                                                <p key={index} className="text-red-600 dark:text-red-400 py-1">• {error}</p>
                                                             ))}
                                                         </div>
                                                     </div>
                                                 )}
                                                 {importResult.warnings.length > 0 && (
                                                     <div>
-                                                        <p className="text-sm font-medium text-yellow-600 mb-2">Warnings:</p>
+                                                        <p className="text-sm font-medium text-yellow-600 dark:text-yellow-400 mb-2">Warnings:</p>
                                                         <div className="max-h-32 overflow-y-auto text-sm">
                                                             {importResult.warnings.map((warning, index) => (
-                                                                <p key={index} className="text-yellow-600 py-1">• {warning}</p>
+                                                                <p key={index} className="text-yellow-600 dark:text-yellow-400 py-1">• {warning}</p>
                                                             ))}
                                                         </div>
                                                     </div>
@@ -666,7 +666,7 @@ function AttendanceReportsContent() {
 
             {/* Banner jumlah laporan belum submit */}
             {overdueCount > 0 && (
-                <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-md border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">
                     <IconAlertTriangle size={16} className="shrink-0" />
                     <span>
                         <span className="font-semibold">{overdueCount}</span>{' '}
@@ -682,7 +682,7 @@ function AttendanceReportsContent() {
                 data={visibleReports}
                 getRowClassName={(r: AttendanceReport) =>
                     isOverdue(r)
-                        ? 'bg-red-50/70 hover:bg-red-50 shadow-[inset_4px_0_0_0_#ef4444]'
+                        ? 'bg-red-50/70 dark:bg-red-500/10 hover:bg-red-50 dark:hover:bg-red-500/10 shadow-[inset_4px_0_0_0_#ef4444]'
                         : ''
                 }
             />

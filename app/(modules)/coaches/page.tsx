@@ -369,8 +369,8 @@ export default function CoachesPage() {
                         />
                     </div>
                 ) : (
-                    <div className="w-12 h-12 flex items-center justify-center bg-gray-100 rounded-full">
-                        <span className="text-xs text-gray-400">No photo</span>
+                    <div className="w-12 h-12 flex items-center justify-center bg-muted rounded-full">
+                        <span className="text-xs text-muted-foreground/70">No photo</span>
                     </div>
                 );
             }
@@ -390,8 +390,8 @@ export default function CoachesPage() {
                                     key={l.id}
                                     className={
                                         l.is_expired
-                                            ? 'rounded-full bg-rose-500/10 text-rose-700 hover:bg-rose-500/10'
-                                            : 'rounded-full bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10'
+                                            ? 'rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/10'
+                                            : 'rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10'
                                     }
                                     title={l.license_type ?? undefined}
                                 >
@@ -406,14 +406,14 @@ export default function CoachesPage() {
                 // Marked as licensed before licenses were tracked per sport: no allowance until the sport is set.
                 if (has_license) {
                     return (
-                        <Badge className="rounded-full bg-amber-500/10 text-amber-700 hover:bg-amber-500/10">
+                        <Badge className="rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10">
                             Sport not set
                         </Badge>
                     );
                 }
 
                 return (
-                    <Badge className="rounded-full bg-slate-100 text-slate-500 hover:bg-slate-100">
+                    <Badge className="rounded-full bg-muted text-muted-foreground hover:bg-muted">
                         No License
                     </Badge>
                 );
@@ -476,7 +476,7 @@ export default function CoachesPage() {
                                     }}
                                     aria-label={`Delete coach ${coach.name}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">Delete</TooltipContent>
@@ -611,12 +611,12 @@ export default function CoachesPage() {
                                                     onClick={() => removeLicenseRow(license.key)}
                                                     aria-label="Remove license"
                                                 >
-                                                    <IconTrash className="h-4 w-4 text-red-600" />
+                                                    <IconTrash className="h-4 w-4 text-red-600 dark:text-red-400" />
                                                 </Button>
                                             </div>
 
                                             {license.from_legacy && (
-                                                <p className="text-xs text-amber-600">
+                                                <p className="text-xs text-amber-600 dark:text-amber-400">
                                                     Filled in from the old license fields. Choose the sport this license
                                                     is for, otherwise no allowance is paid.
                                                 </p>
@@ -678,7 +678,7 @@ export default function CoachesPage() {
                                                     modal={true}
                                                 />
                                                 {expired && (
-                                                    <p className="text-xs text-rose-600">
+                                                    <p className="text-xs text-rose-600 dark:text-rose-400">
                                                         This license has expired. It still counts for sessions held on or
                                                         before the expiry date.
                                                     </p>
@@ -723,11 +723,11 @@ export default function CoachesPage() {
                                                 </button>
                                             </div>
                                             {!photoPreview && currentPhoto && (
-                                                <span className="text-xs text-gray-500">Current photo</span>
+                                                <span className="text-xs text-muted-foreground">Current photo</span>
                                             )}
                                         </div>
                                     ) : (
-                                        <div className="w-20 h-20 flex items-center justify-center bg-gray-100 rounded border text-sm text-gray-400">
+                                        <div className="w-20 h-20 flex items-center justify-center bg-muted rounded border text-sm text-muted-foreground/70">
                                             No photo
                                         </div>
                                     )}

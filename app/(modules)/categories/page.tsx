@@ -221,7 +221,7 @@ export default function CategoriesPage() {
                                     }}
                                     aria-label={`Delete category ${category.name}`}
                                 >
-                                    <IconTrash className="w-4 h-4 text-red-600" />
+                                    <IconTrash className="w-4 h-4 text-red-600 dark:text-red-400" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top">

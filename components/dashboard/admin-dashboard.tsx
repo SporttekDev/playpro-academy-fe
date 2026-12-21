@@ -140,12 +140,12 @@ function MiniChart({
     const max = Math.max(...data.map((item) => item.value), 1)
 
     return (
-        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+        <Card className="rounded-3xl border-border bg-card shadow-sm">
             <CardHeader className="p-6">
                 <div className="flex items-start justify-between gap-4">
                     <div>
-                        <h3 className="text-xl font-bold text-slate-900">{title}</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        <h3 className="text-xl font-bold text-foreground">{title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                             {description}
                         </p>
                     </div>
@@ -162,16 +162,16 @@ function MiniChart({
 
                         return (
                             <div key={item.label} className="flex flex-1 flex-col items-center gap-3">
-                                <div className="flex h-40 w-full items-end rounded-2xl bg-slate-100 p-2">
+                                <div className="flex h-40 w-full items-end rounded-2xl bg-muted p-2">
                                     <div
                                         className="w-full rounded-2xl bg-gradient-to-t from-primary to-secondary"
                                         style={{ height: `${height}%` }}
                                     />
                                 </div>
-                                <span className="text-xs font-medium text-slate-500">
+                                <span className="text-xs font-medium text-muted-foreground">
                                     {item.label}
                                 </span>
-                                <span className="text-xs font-semibold text-slate-900">
+                                <span className="text-xs font-semibold text-foreground">
                                     {item.value}
                                 </span>
                             </div>
@@ -205,7 +205,7 @@ function WarningListCard({
 }) {
 
     return (
-        <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+        <Card className="rounded-3xl border-border bg-card shadow-sm">
             <CardHeader className="p-6">
                 <SectionTitle
                     eyebrow="Attention"
@@ -220,27 +220,27 @@ function WarningListCard({
                         items.map((item) => (
                             <div
                                 key={item.membership_id}
-                                className="rounded-2xl border border-slate-200 bg-white p-4"
+                                className="rounded-2xl border border-border bg-card p-4"
                             >
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="min-w-0">
-                                        <p className="font-semibold text-slate-900">
+                                        <p className="font-semibold text-foreground">
                                             {item.playkid_name}
                                         </p>
-                                        <p className="mt-1 text-sm text-slate-500">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             Parent: {item.parent_name ?? "-"}
                                         </p>
-                                        <p className="mt-1 text-sm text-slate-500">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             Branch: {item.branch_name ?? "-"}
                                         </p>
 
                                         {type === "membership" ? (
-                                            <p className="mt-2 text-xs text-slate-400">
+                                            <p className="mt-2 text-xs text-muted-foreground/70">
                                                 Valid until{" "}
                                                 {item.valid_until ? formatDate(item.valid_until) : "-"}
                                             </p>
                                         ) : (
-                                            <p className="mt-2 text-xs text-slate-400">
+                                            <p className="mt-2 text-xs text-muted-foreground/70">
                                                 Latest session expiry:{" "}
                                                 {item.expiry_date ? formatDate(item.expiry_date) : "-"}
                                             </p>
@@ -250,8 +250,8 @@ function WarningListCard({
                                     <Badge
                                         className={
                                             type === "membership"
-                                                ? "shrink-0 rounded-full bg-amber-500/10 text-amber-700"
-                                                : "shrink-0 rounded-full bg-rose-500/10 text-rose-700"
+                                                ? "shrink-0 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                                                : "shrink-0 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400"
                                         }
                                     >
                                         {type === "membership"
@@ -262,14 +262,14 @@ function WarningListCard({
                             </div>
                         ))
                     ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                        <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                             No items to show
                         </div>
                     )}
                 </div>
 
                 {/* {items.length > 4 ? (
-                    <p className="mt-3 text-center text-xs text-slate-400">
+                    <p className="mt-3 text-center text-xs text-muted-foreground/70">
                         Showing 4 of {items.length} items
                     </p>
                 ) : null} */}
@@ -317,7 +317,7 @@ export default function AdminDashboard({ name }: { name: string }) {
     if (loading) {
         return (
             <div className="flex min-h-[50vh] items-center justify-center">
-                <div className="flex items-center gap-3 text-slate-500">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Loading admin dashboard...
                 </div>
@@ -327,7 +327,7 @@ export default function AdminDashboard({ name }: { name: string }) {
 
     if (error || !data) {
         return (
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-400">
                 {error || "Failed to load admin dashboard"}
             </div>
         )
@@ -337,7 +337,7 @@ export default function AdminDashboard({ name }: { name: string }) {
 
     return (
         <div className="space-y-6">
-            <Card className="overflow-hidden rounded-3xl border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-primary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
+            <Card className="overflow-hidden rounded-3xl border-border bg-gradient-to-br from-slate-950 via-slate-900 to-primary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
                 <CardHeader className="p-5 sm:p-6 md:p-8">
                     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
                         <div className="min-w-0">
@@ -350,7 +350,7 @@ export default function AdminDashboard({ name }: { name: string }) {
                                 Good morning, {data.admin.name}
                             </h1>
 
-                            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:mt-4 sm:text-base md:text-lg">
+                            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground/50 sm:mt-4 sm:text-base md:text-lg">
                                 Monitor playkids, coaches, classes, branches, venues, and today&apos;s
                                 operational flow in one clean workspace.
                             </p>
@@ -363,7 +363,7 @@ export default function AdminDashboard({ name }: { name: string }) {
                             <Button
                                 size="lg"
                                 variant="outline"
-                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-900"
+                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-card hover:text-foreground"
                             >
                                 View Reports
                             </Button>
@@ -433,7 +433,7 @@ export default function AdminDashboard({ name }: { name: string }) {
 
             <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="space-y-6">
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Live"
@@ -444,19 +444,19 @@ export default function AdminDashboard({ name }: { name: string }) {
 
                         <CardContent className="p-6 pt-0">
                             {ongoing ? (
-                                <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
+                                <div className="rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-emerald-700">
+                                            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                                                 {formatTime(ongoing.time)} - {formatTime(ongoing.end_time)}
                                             </p>
-                                            <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
+                                            <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-foreground sm:text-2xl">
                                                 {shortenTitle(ongoing.title)}
                                             </h3>
-                                            <p className="mt-2 text-sm text-slate-600">
+                                            <p className="mt-2 text-sm text-muted-foreground">
                                                 {ongoing.meta}
                                             </p>
-                                            <p className="mt-1 text-sm text-slate-500">
+                                            <p className="mt-1 text-sm text-muted-foreground">
                                                 {ongoing.coach} • {ongoing.students}/{ongoing.quota} students
                                             </p>
                                         </div>
@@ -470,14 +470,14 @@ export default function AdminDashboard({ name }: { name: string }) {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No ongoing session right now
                                 </div>
                             )}
                         </CardContent>
                     </Card>
 
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Today"
@@ -500,7 +500,7 @@ export default function AdminDashboard({ name }: { name: string }) {
                                     />
                                 ))
                             ) : (
-                                <div className="rounded-3xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-3xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No schedules available today
                                 </div>
                             )}
@@ -526,7 +526,7 @@ export default function AdminDashboard({ name }: { name: string }) {
 
                 <div className="space-y-6">
                     <MembershipBranchChart data={data.analytics.active_memberships_by_branch} />
-                    <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                    <Card className="rounded-3xl border-border bg-card shadow-sm">
                         <CardHeader className="p-6">
                             <SectionTitle
                                 eyebrow="Live Feed"
@@ -543,7 +543,7 @@ export default function AdminDashboard({ name }: { name: string }) {
                                     return (
                                         <div
                                             key={item.id}
-                                            className="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4"
+                                            className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-card p-4"
                                         >
                                             <div className="flex min-w-0 items-start gap-3">
                                                 <Avatar className="h-11 w-11 shrink-0">
@@ -554,23 +554,23 @@ export default function AdminDashboard({ name }: { name: string }) {
                                                 </Avatar>
 
                                                 <div className="min-w-0">
-                                                    <p className="truncate font-semibold text-slate-900">
+                                                    <p className="truncate font-semibold text-foreground">
                                                         {item.name}
                                                     </p>
-                                                    <p className="mt-1 truncate text-sm text-slate-500">
+                                                    <p className="mt-1 truncate text-sm text-muted-foreground">
                                                         Parent: {item.parent_name ?? "-"}
                                                     </p>
                                                 </div>
                                             </div>
 
-                                            <Badge className="shrink-0 rounded-full bg-slate-100 text-slate-700">
+                                            <Badge className="shrink-0 rounded-full bg-muted text-foreground/80">
                                                 New
                                             </Badge>
                                         </div>
                                     )
                                 })
                             ) : (
-                                <div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+                                <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
                                     No recent registrations
                                 </div>
                             )}

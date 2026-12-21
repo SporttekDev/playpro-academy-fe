@@ -18,11 +18,11 @@ export function SectionTitle({
                     {eyebrow}
                 </p>
 
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
+                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
                     {title}
                 </h2>
 
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
                     {description}
                 </p>
             </div>

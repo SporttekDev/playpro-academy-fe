@@ -132,7 +132,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
     if (loading) {
         return (
             <div className="flex min-h-[50vh] items-center justify-center">
-                <div className="flex items-center gap-3 text-slate-500">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" />
                     Loading finance dashboard...
                 </div>
@@ -142,7 +142,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
 
     if (error || !data) {
         return (
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <div className="rounded-3xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-400">
                 {error || "Failed to load finance dashboard"}
             </div>
         )
@@ -152,7 +152,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
 
     return (
         <div className="space-y-6">
-            <Card className="overflow-hidden rounded-3xl border-slate-200 bg-gradient-to-br from-emerald-950 via-emerald-900 to-primary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
+            <Card className="overflow-hidden rounded-3xl border-border bg-gradient-to-br from-emerald-950 via-emerald-900 to-primary text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)]">
                 <CardHeader className="p-5 sm:p-6 md:p-8">
                     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
                         <div className="min-w-0">
@@ -174,7 +174,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
                             <Button
                                 size="icon"
                                 variant="outline"
-                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-900"
+                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-card hover:text-foreground"
                                 onClick={goToPreviousMonth}
                             >
                                 <ChevronLeft className="h-4 w-4" />
@@ -188,7 +188,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
                             <Button
                                 size="icon"
                                 variant="outline"
-                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-900"
+                                className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-card hover:text-foreground"
                                 onClick={goToNextMonth}
                             >
                                 <ChevronRight className="h-4 w-4" />
@@ -241,7 +241,7 @@ export default function FinanceDashboard({ name }: { name: string }) {
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-                <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                <Card className="rounded-3xl border-border bg-card shadow-sm">
                     <CardHeader className="p-6">
                         <SectionTitle
                             eyebrow="Status"
@@ -251,28 +251,28 @@ export default function FinanceDashboard({ name }: { name: string }) {
                     </CardHeader>
 
                     <CardContent className="grid grid-cols-3 gap-4 p-6 pt-0">
-                        <div className="rounded-2xl border border-slate-200 p-5 text-center">
-                            <p className="text-3xl font-extrabold text-slate-900">
+                        <div className="rounded-2xl border border-border p-5 text-center">
+                            <p className="text-3xl font-extrabold text-foreground">
                                 {data.summary.status_breakdown.draft}
                             </p>
-                            <p className="mt-2 text-sm font-medium text-slate-500">Draft</p>
+                            <p className="mt-2 text-sm font-medium text-muted-foreground">Draft</p>
                         </div>
-                        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-                            <p className="text-3xl font-extrabold text-amber-700">
+                        <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-5 text-center">
+                            <p className="text-3xl font-extrabold text-amber-700 dark:text-amber-400">
                                 {data.summary.status_breakdown.final}
                             </p>
-                            <p className="mt-2 text-sm font-medium text-amber-700">Final</p>
+                            <p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-400">Final</p>
                         </div>
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-                            <p className="text-3xl font-extrabold text-emerald-700">
+                        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5 text-center">
+                            <p className="text-3xl font-extrabold text-emerald-700 dark:text-emerald-400">
                                 {data.summary.status_breakdown.paid}
                             </p>
-                            <p className="mt-2 text-sm font-medium text-emerald-700">Paid</p>
+                            <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">Paid</p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="rounded-3xl border-slate-200 bg-white shadow-sm">
+                <Card className="rounded-3xl border-border bg-card shadow-sm">
                     <CardHeader className="p-6">
                         <SectionTitle
                             eyebrow="Trend"
@@ -282,18 +282,18 @@ export default function FinanceDashboard({ name }: { name: string }) {
                     </CardHeader>
 
                     <CardContent className="p-6 pt-0">
-                        <div className="rounded-2xl bg-slate-50 p-5">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <div className="rounded-2xl bg-muted/50 p-5">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                 Previous total
                             </p>
-                            <p className="mt-1 font-semibold text-slate-900">
+                            <p className="mt-1 font-semibold text-foreground">
                                 {formatCurrency(data.comparison.previous_total_amount)}
                             </p>
 
                             <div
                                 className={`mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${isPositiveGrowth
-                                    ? "bg-emerald-500/10 text-emerald-700"
-                                    : "bg-rose-500/10 text-rose-700"
+                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                    : "bg-rose-500/10 text-rose-700 dark:text-rose-400"
                                     }`}
                             >
                                 {isPositiveGrowth ? (

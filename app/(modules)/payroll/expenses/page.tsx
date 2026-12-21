@@ -353,7 +353,7 @@ export default function PayrollExpensesPage() {
                     </div>
 
                     {includeDraft && totals.gross_by_status.draft > 0 && (
-                        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+                        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
                             <IconAlertTriangle size={18} className="mt-0.5 shrink-0" />
                             <span>
                                 These figures include {formatRupiah(totals.gross_by_status.draft)} from draft periods. That is an
@@ -363,7 +363,7 @@ export default function PayrollExpensesPage() {
                     )}
 
                     {overview.not_generated_total > 0 && (
-                        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+                        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
                             <IconAlertTriangle size={18} className="mt-0.5 shrink-0" />
                             <span>
                                 Some coaches have scheduled sessions but no payroll generated yet (see the Not generated
@@ -373,7 +373,7 @@ export default function PayrollExpensesPage() {
                     )}
 
                     {overview.reconciliation.adjustment_total !== 0 && (
-                        <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                        <div className="flex items-start gap-2 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-400">
                             <IconAlertTriangle size={18} className="mt-0.5 shrink-0" />
                             <span>
                                 {overview.reconciliation.periods.length} period(s) have a total that does not match the sum of
@@ -540,7 +540,7 @@ export default function PayrollExpensesPage() {
                                                         <StatusChips counts={m.status_counts} />
                                                     </TableCell>
                                                     <TableCell
-                                                        className={`text-right tabular-nums ${m.not_generated > 0 ? 'font-medium text-amber-600' : 'text-muted-foreground'}`}
+                                                        className={`text-right tabular-nums ${m.not_generated > 0 ? 'font-medium text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}
                                                     >
                                                         {m.not_generated > 0 ? `${m.not_generated} coach(es)` : '-'}
                                                     </TableCell>
@@ -649,7 +649,7 @@ export default function PayrollExpensesPage() {
                         </label>
 
                         {exportError ? (
-                            <p className="text-sm text-rose-600">{exportError}</p>
+                            <p className="text-sm text-rose-600 dark:text-rose-400">{exportError}</p>
                         ) : (
                             <p className="text-sm text-muted-foreground">
                                 {formatMonthYear(exportFrom)}
@@ -697,7 +697,7 @@ export default function PayrollExpensesPage() {
                             </div>
 
                             {detail.not_generated > 0 && (
-                                <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+                                <div className="flex items-start gap-2 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
                                     <IconAlertTriangle size={18} className="mt-0.5 shrink-0" />
                                     <span>
                                         {detail.not_generated} coach(es) have sessions this month but no payroll generated yet,

@@ -238,12 +238,12 @@ export default function EditProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f7f6f2] p-8">
+      <div className="min-h-screen bg-muted/50 p-8">
         <div className="animate-pulse space-y-5">
-          <div className="h-10 w-64 rounded-2xl bg-[#e5e3da]" />
-          <div className="h-56 rounded-3xl bg-[#e5e3da]" />
-          <div className="h-72 rounded-3xl bg-[#e5e3da]" />
-          <div className="h-40 rounded-3xl bg-[#e5e3da]" />
+          <div className="h-10 w-64 rounded-2xl bg-muted" />
+          <div className="h-56 rounded-3xl bg-muted" />
+          <div className="h-72 rounded-3xl bg-muted" />
+          <div className="h-40 rounded-3xl bg-muted" />
         </div>
       </div>
     )
@@ -257,21 +257,21 @@ export default function EditProfilePage() {
           <div className="space-y-6 lg:col-span-1">
 
             {/* Photo */}
-            <div className="overflow-hidden rounded-2xl border border-[#e5e3da] bg-white shadow-sm">
-              <div className="border-b border-[#f0ede6] px-6 py-4" style={{ borderLeft: "3px solid #111" }}>
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#888]">Profile Photo</h2>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <div className="border-b border-border px-6 py-4" style={{ borderLeft: "3px solid var(--foreground)" }}>
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Profile Photo</h2>
               </div>
               <div className="flex flex-col items-center px-6 py-8">
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="group relative h-32 w-32 overflow-hidden rounded-full border-4 border-[#e5e3da] bg-[#f0ede6] shadow-inner transition hover:border-[#111]"
+                  className="group relative h-32 w-32 overflow-hidden rounded-full border-4 border-border bg-muted shadow-inner transition hover:border-foreground"
                 >
                   {photoPreview ? (
                     <Image src={photoPreview} alt="Profile photo" fill className="object-cover" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <IconUser size={40} className="text-[#ccc]" />
+                      <IconUser size={40} className="text-muted-foreground/50" />
                     </div>
                   )}
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/50 opacity-0 transition group-hover:opacity-100">
@@ -286,13 +286,13 @@ export default function EditProfilePage() {
                   className="hidden"
                   onChange={handlePhoto}
                 />
-                <p className="mt-4 text-center text-[12px] leading-relaxed text-[#aaa]">
+                <p className="mt-4 text-center text-[12px] leading-relaxed text-muted-foreground/70">
                   Click the photo to upload a new one.
                   <br />
                   JPG · PNG · WEBP &nbsp;·&nbsp; Max 2 MB
                 </p>
                 {photoFile && (
-                  <span className="mt-2 max-w-[180px] truncate text-center text-[11px] font-semibold text-emerald-600">
+                  <span className="mt-2 max-w-[180px] truncate text-center text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                     ✓ {photoFile.name}
                   </span>
                 )}
@@ -300,7 +300,7 @@ export default function EditProfilePage() {
                   <button
                     type="button"
                     onClick={handleRemovePhoto}
-                    className="mt-3 text-[12px] text-rose-400 underline transition hover:text-rose-600"
+                    className="mt-3 text-[12px] text-rose-400 underline transition hover:text-rose-600 dark:hover:text-rose-400"
                   >
                     Remove photo
                   </button>
@@ -309,24 +309,24 @@ export default function EditProfilePage() {
             </div>
 
             {/* Identity */}
-            <div className="overflow-hidden rounded-2xl border border-[#e5e3da] bg-white shadow-sm">
-              <div className="border-b border-[#f0ede6] px-6 py-4" style={{ borderLeft: "3px solid #111" }}>
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#888]">Identity</h2>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <div className="border-b border-border px-6 py-4" style={{ borderLeft: "3px solid var(--foreground)" }}>
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Identity</h2>
               </div>
               <div className="space-y-5 px-6 py-5">
                 <div>
-                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#666]">Email Address</p>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Email Address</p>
                   <div className="relative">
                     <input
                       value={profile?.email ?? ""}
                       readOnly
-                      className="w-full cursor-not-allowed rounded-xl border border-[#e5e3da] bg-[#f7f6f2] px-4 py-3 text-sm text-[#999]"
+                      className="w-full cursor-not-allowed rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#e5e3da] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#aaa]">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-muted px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
                       locked
                     </span>
                   </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-[#bbb]">
+                  <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground/60">
                     Email address cannot be changed for account security.
                   </p>
                 </div>
@@ -365,7 +365,7 @@ export default function EditProfilePage() {
                     name="birth_date"
                     value={form.birth_date}
                     onChange={handleChange}
-                    className="w-full rounded-xl border border-[#e5e3da] bg-white px-4 py-3 text-sm text-[#111] outline-none transition focus:border-[#111] focus:ring-2 focus:ring-[#111]/10"
+                    className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-foreground focus:ring-2 focus:ring-foreground/10"
                   />
                 </Field>
 
@@ -377,7 +377,7 @@ export default function EditProfilePage() {
                       onChange={handleChange}
                       rows={2}
                       placeholder="Your full address…"
-                      className="w-full resize-none rounded-xl border border-[#e5e3da] bg-white px-4 py-3 text-sm text-[#111] outline-none transition placeholder:text-[#ccc] focus:border-[#111] focus:ring-2 focus:ring-[#111]/10"
+                      className="w-full resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/50 focus:border-foreground focus:ring-2 focus:ring-foreground/10"
                     />
                   </Field>
                 </div>
@@ -390,7 +390,7 @@ export default function EditProfilePage() {
                       onChange={handleChange}
                       rows={5}
                       placeholder="Tell us about your background, specializations, and coaching style…"
-                      className="w-full resize-none rounded-xl border border-[#e5e3da] bg-white px-4 py-3 text-sm text-[#111] outline-none transition placeholder:text-[#ccc] focus:border-[#111] focus:ring-2 focus:ring-[#111]/10"
+                      className="w-full resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/50 focus:border-foreground focus:ring-2 focus:ring-foreground/10"
                     />
                   </Field>
                 </div>
@@ -398,7 +398,7 @@ export default function EditProfilePage() {
             </Section>
 
             <Section title="Security" icon={<IconLock size={14} />}>
-              <p className="mb-5 text-[12px] text-[#aaa]">
+              <p className="mb-5 text-[12px] text-muted-foreground/70">
                 Leave both fields empty if you don&apos;t want to change your password.
               </p>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -436,7 +436,7 @@ export default function EditProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#111] px-8 py-3.5 text-sm font-bold text-white transition hover:bg-[#333] active:scale-95 disabled:opacity-60 sm:w-auto"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground px-8 py-3.5 text-sm font-bold text-background transition hover:bg-foreground/80 active:scale-95 disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <>
@@ -466,10 +466,10 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#e5e3da] bg-white shadow-sm">
-      <div className="flex items-center gap-2 border-b border-[#f0ede6] px-6 py-4" style={{ borderLeft: "3px solid #111" }}>
-        {icon && <span className="text-[#888]">{icon}</span>}
-        <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#888]">{title}</h2>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="flex items-center gap-2 border-b border-border px-6 py-4" style={{ borderLeft: "3px solid var(--foreground)" }}>
+        {icon && <span className="text-muted-foreground">{icon}</span>}
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{title}</h2>
       </div>
       <div className="px-6 py-6">{children}</div>
     </div>
@@ -491,8 +491,8 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#666]">
-        {icon && <span className="text-[#aaa]">{icon}</span>}
+      <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {icon && <span className="text-muted-foreground/70">{icon}</span>}
         {label}
         {required && <span className="ml-0.5 text-rose-500">*</span>}
       </label>
@@ -527,11 +527,11 @@ function TextInput({
       onChange={onChange}
       placeholder={placeholder}
       className={[
-        "w-full rounded-xl border px-4 py-3 text-sm text-[#111] outline-none transition placeholder:text-[#ccc]",
-        "focus:ring-2 focus:ring-[#111]/10",
+        "w-full rounded-xl border px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/50",
+        "focus:ring-2 focus:ring-foreground/10",
         hasError
-          ? "border-rose-400 bg-rose-50 focus:border-rose-400"
-          : "border-[#e5e3da] bg-white focus:border-[#111]",
+          ? "border-rose-400 bg-rose-50 dark:bg-rose-500/10 focus:border-rose-400"
+          : "border-border bg-card focus:border-foreground",
       ].join(" ")}
     />
   )
@@ -563,18 +563,18 @@ function PasswordInput({
         onChange={onChange}
         placeholder={placeholder}
         className={[
-          "w-full rounded-xl border px-4 py-3 pr-12 text-sm text-[#111] outline-none transition placeholder:text-[#ccc]",
-          "focus:ring-2 focus:ring-[#111]/10",
+          "w-full rounded-xl border px-4 py-3 pr-12 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/50",
+          "focus:ring-2 focus:ring-foreground/10",
           hasError
-            ? "border-rose-400 bg-rose-50 focus:border-rose-400"
-            : "border-[#e5e3da] bg-white focus:border-[#111]",
+            ? "border-rose-400 bg-rose-50 dark:bg-rose-500/10 focus:border-rose-400"
+            : "border-border bg-card focus:border-foreground",
         ].join(" ")}
       />
       <button
         type="button"
         onClick={onToggle}
         tabIndex={-1}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aaa] transition hover:text-[#111]"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/70 transition hover:text-foreground"
       >
         {show ? <IconEyeOff size={16} /> : <IconEye size={16} />}
       </button>

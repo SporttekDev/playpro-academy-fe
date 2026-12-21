@@ -139,16 +139,16 @@ export default function Page() {
       <div className="w-full px-4 py-6 lg:px-6">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <Badge className="inline-flex w-fit rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:bg-white">
+            <Badge className="inline-flex w-fit rounded-full border border-border bg-card px-4 py-2 text-foreground/80 hover:bg-card">
               <LayoutDashboard className="mr-2 h-4 w-4 text-primary" />
               PlayPro Academy Dashboard
             </Badge>
 
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
               {roleLabel(role)}
             </h1>
 
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
               {roleChipText(role)} for {displayName}
             </p>
           </div>
