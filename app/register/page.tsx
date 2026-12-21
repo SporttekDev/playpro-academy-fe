@@ -131,7 +131,7 @@ export default function RegisterPage() {
                 {/* ── Bottom pillars row ── */}
                 <div className="absolute bottom-8 xl:bottom-12 left-0 right-0 z-10
                                 flex items-end justify-center gap-6 px-10">
-                    {PILLARS.map(({ icon: Icon, label, description }) => (
+                    {PILLARS.map(({ icon: Icon, label }) => (
                         <div
                             key={label}
                             className="group flex flex-col items-center gap-2 text-center"

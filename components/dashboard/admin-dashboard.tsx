@@ -278,7 +278,7 @@ function WarningListCard({
     )
 }
 
-export default function AdminDashboard({ name }: { name: string }) {
+export default function AdminDashboard() {
     const [data, setData] = React.useState<AdminDashboardResponse | null>(null)
     const [loading, setLoading] = React.useState(true)
     const [error, setError] = React.useState("")

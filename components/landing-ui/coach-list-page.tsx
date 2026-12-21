@@ -521,7 +521,7 @@ export default function CoachesPage() {
                         transition={{ duration: 0.35, ease: "easeOut" }}
                         className="flex flex-wrap justify-center gap-3"
                     >
-                        {filters.map((filter, index) => (
+                        {filters.map((filter) => (
                             <motion.button
                                 key={filter}
                                 type="button"

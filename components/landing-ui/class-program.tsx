@@ -14,7 +14,6 @@ import {
     Dumbbell,
     Goal,
     Check,
-    Sparkles,
     Trophy,
     Volleyball,
 } from "lucide-react"

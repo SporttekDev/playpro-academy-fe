@@ -2,20 +2,13 @@
 
 import * as React from "react"
 import {
-    AlertTriangle,
     ArrowRight,
-    BadgeCheck,
-    BookOpen,
     CalendarDays,
     CheckCircle2,
     ClipboardList,
-    CreditCard,
     Loader2,
-    MapPin,
-    MessageCircle,
     Target,
     Users,
-    UserRound,
 } from "lucide-react"
 
 import { Badge } from "../ui/badge"
@@ -120,7 +113,7 @@ function shortenTitle(title: string) {
 // Component
 // ─────────────────────────────────────────────
 
-export default function CoachDashboard({ name }: { name: string }) {
+export default function CoachDashboard() {
     const [data, setData] = React.useState<CoachDashboardResponse | null>(null)
     const [loading, setLoading] = React.useState(true)
     const [error, setError] = React.useState("")

@@ -222,7 +222,7 @@ export default function EditProfilePage() {
             }),
             { expires: 7 }
           )
-        } catch (_) {}
+        } catch {}
       }
 
       setForm((p) => ({ ...p, password: "", password_confirmation: "" }))

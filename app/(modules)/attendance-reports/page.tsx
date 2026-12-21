@@ -229,7 +229,7 @@ function AttendanceReportsContent() {
         params.set('year', selectedYear);
         params.set('branch', selectedBranch);
         router.replace(`?${params.toString()}`, { scroll: false });
-    }, [selectedMonth, selectedYear, selectedBranch]);
+    }, [router, selectedMonth, selectedYear, selectedBranch]);
 
     const fetchBranches = useCallback(async () => {
         try {

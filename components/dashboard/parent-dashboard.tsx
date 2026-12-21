@@ -130,7 +130,7 @@ function formatTime(time: string) {
 // Component
 // ─────────────────────────────────────────────
 
-export default function ParentDashboard({ name }: { name: string }) {
+export default function ParentDashboard() {
     const [data, setData] = React.useState<ParentDashboardResponse | null>(null)
     const [loading, setLoading] = React.useState(true)
     const [error, setError] = React.useState("")

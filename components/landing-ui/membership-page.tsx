@@ -1,10 +1,8 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { AnimatePresence, motion, Transition, useReducedMotion } from "framer-motion"
 import {
-    ArrowRight,
     Award,
     CheckCircle2,
     Receipt,
@@ -14,7 +12,6 @@ import {
     Trophy,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { WhatsAppButton } from "./whatsapp-button"
 

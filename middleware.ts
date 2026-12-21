@@ -25,7 +25,7 @@ function getRoleFromCookie(request: NextRequest): string | null {
         return typeof role === "string"
             ? role.toLowerCase()
             : null;
-    } catch (err) {
+    } catch {
         return null;
     }
 }

@@ -229,15 +229,21 @@ function AttendanceReportFormContent() {
         autoSize(bodyControlRef.current)
     }, [report])
 
+    // Validasi ulang hanya saat field yang divalidasi berubah, bukan setiap object report berganti
+    const hasReport = Boolean(report)
+    const reportIsPresent = Boolean(report?.attendance)
+    const reportMotorik = report?.motorik ?? ''
+    const reportLocomotor = report?.locomotor ?? ''
+    const reportBodyControl = report?.body_control ?? ''
+
     useEffect(() => {
-        if (!report) return
-        const isPresent = Boolean(report.attendance)
+        if (!hasReport) return
         setErrors({
-            motorik: validateField('motorik', report.motorik ?? '', isPresent),
-            locomotor: validateField('locomotor', report.locomotor ?? '', isPresent),
-            body_control: validateField('body_control', report.body_control ?? '', isPresent),
+            motorik: validateField('motorik', reportMotorik, reportIsPresent),
+            locomotor: validateField('locomotor', reportLocomotor, reportIsPresent),
+            body_control: validateField('body_control', reportBodyControl, reportIsPresent),
         })
-    }, [report?.motorik, report?.locomotor, report?.body_control, report?.attendance])
+    }, [hasReport, reportIsPresent, reportMotorik, reportLocomotor, reportBodyControl])
 
     const fieldClass = (errorMsg: string, disabled: boolean) =>
         `min-h-[80px] resize-none rounded-md border px-3 py-2 focus:outline-none focus:ring-2 ${disabled

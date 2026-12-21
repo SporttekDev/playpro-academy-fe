@@ -154,11 +154,12 @@ export function CameraGeoCapture({
     }, [])
 
     useEffect(() => {
+        const startId = startIdRef
         startCamera()
         requestLocation()
 
         return () => {
-            startIdRef.current++ // batalkan start yang masih menggantung
+            startId.current++ // batalkan start yang masih menggantung
             stopCamera()
         }
     }, [startCamera, requestLocation, stopCamera])

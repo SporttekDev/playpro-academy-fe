@@ -218,15 +218,6 @@ export function ReportPDF({ report }: ReportPDFProps) {
             : item.class_name;
     };
 
-    // Ringkasan bulan ini (hanya dari sesi yang dihadiri)
-    const classLabels = Array.from(new Set(sortedAttendance.map(classLabelOf)));
-    const ratings = sortedAttendance
-        .map((item) => item.overall)
-        .filter((v): v is number => typeof v === 'number');
-    const average = ratings.length ? ratings.reduce((sum, v) => sum + v, 0) / ratings.length : null;
-    const averageText = average !== null ? average.toFixed(1).replace('.', ',') : '-';
-    const firstName = kid.nick_name?.trim() || kid.name.split(' ')[0];
-
     const comfortable = sortedAttendance.length <= 1;
     const ui = comfortable ? UI.comfortable : UI.compact;
 

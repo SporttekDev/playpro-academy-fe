@@ -160,13 +160,13 @@ export default function Page() {
         </div>
 
         {role === "admin" || role === "superadmin" ? (
-          <AdminDashboard name={displayName} />
+          <AdminDashboard />
         ) : role === "coach" ? (
-          <CoachDashboard name={displayName} />
+          <CoachDashboard />
         ) : role === "finance" ? (
           <FinanceDashboard name={displayName} />
         ) : (
-          <ParentDashboard name={displayName} />
+          <ParentDashboard />
         )}
       </div>
     </main>

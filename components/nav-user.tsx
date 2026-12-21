@@ -90,7 +90,7 @@ export function NavUser({
   try {
     const raw = Cookies.get("session_key")
     if (raw) role = JSON.parse(raw)?.role ?? null
-  } catch (_) {}
+  } catch {}
 
   const initials = display.name
     .split(" ")

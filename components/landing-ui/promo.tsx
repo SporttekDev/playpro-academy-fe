@@ -7,12 +7,9 @@ import {
     ArrowRight,
     CalendarDays,
     Sparkles,
-    TicketPercent,
-    Trophy,
     type LucideIcon,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { WhatsAppButton } from "./whatsapp-button"
 import { usePromos } from "@/lib/content/promo/hooks"
 import { PromoItem } from "@/lib/content/promo/types"
