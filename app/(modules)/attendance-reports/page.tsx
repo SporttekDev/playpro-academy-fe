@@ -14,6 +14,7 @@ import {
 } from '@tabler/icons-react';
 import Cookies from 'js-cookie';
 import { toast } from 'sonner';
+import { apiRequest, getErrorMessage } from '@/lib/api';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import {
@@ -233,15 +234,7 @@ function AttendanceReportsContent() {
 
     const fetchBranches = useCallback(async () => {
         try {
-            const token = Cookies.get('token');
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/branch`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: 'application/json',
-                },
-            });
-            if (!response.ok) return;
-            const { data } = await response.json();
+            const { data } = await apiRequest<Branch[]>('/admin/branch');
             setBranches(data);
         } catch (error) {
             console.error(error);
@@ -253,35 +246,18 @@ function AttendanceReportsContent() {
 
         setIsLoading(true);
         try {
-            const token = Cookies.get('token');
-            const params = new URLSearchParams();
-            if (selectedMonth) params.append('month', selectedMonth);
-            if (selectedYear) params.append('year', selectedYear);
-            if (selectedBranch && selectedBranch !== 'all') params.append('branch_id', selectedBranch);
-
-            if (session !== null && session.role === 'coach' && session.coach?.id) {
-                params.append('coach_id', String(session.coach.id));
-            }
-
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report?${params.toString()}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/json',
-                    },
-                }
-            );
-            if (!response.ok) {
-                const body = await response.text();
-                console.error('Attendance report error:', response.status, body);
-                throw new Error(`Failed (${response.status})`);
-            }
-            const { data } = await response.json();
+            const { data } = await apiRequest<AttendanceReport[]>(`/${basePath}/attendance-report`, {
+                query: {
+                    month: selectedMonth,
+                    year: selectedYear,
+                    branch_id: selectedBranch !== 'all' ? selectedBranch : undefined,
+                    coach_id: session !== null && session.role === 'coach' ? session.coach?.id : undefined,
+                },
+            });
             setAttendanceReports(sortReports(data));
         } catch (error) {
             console.error(error);
-            toast.error('Error fetching attendance reports');
+            toast.error(getErrorMessage(error, 'Error fetching attendance reports'));
         }
         setIsLoading(false);
     }, [selectedMonth, selectedYear, selectedBranch, session, basePath]);
@@ -344,35 +320,25 @@ function AttendanceReportsContent() {
         }
         setImportLoading(true);
         try {
-            const token = Cookies.get('token');
             const formData = new FormData();
             formData.append('file', selectedFile);
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/admin/playkid-reports/import`,
-                {
-                    method: 'POST',
-                    headers: { Authorization: `Bearer ${token}` },
-                    body: formData,
-                }
+            const { data } = await apiRequest<ImportResult>('/admin/playkid-reports/import', {
+                method: 'POST',
+                body: formData,
+            });
+            setImportResult(data);
+            toast.success(
+                `Import successful: ${data.imported_count} new, ${data.updated_count} updated`
             );
-            const result = await response.json();
-            if (result.success) {
-                setImportResult(result.data);
-                toast.success(
-                    `Import successful: ${result.data.imported_count} new, ${result.data.updated_count} updated`
-                );
-                fetchAttendanceReports();
-                setTimeout(() => {
-                    setSelectedFile(null);
-                    setImportResult(null);
-                    setIsImportDialogOpen(false);
-                }, 3000);
-            } else {
-                toast.error(result.message || 'Import failed');
-            }
+            fetchAttendanceReports();
+            setTimeout(() => {
+                setSelectedFile(null);
+                setImportResult(null);
+                setIsImportDialogOpen(false);
+            }, 3000);
         } catch (error) {
             console.error(error);
-            toast.error('Error while importing file');
+            toast.error(getErrorMessage(error, 'Error while importing file'));
         }
         setImportLoading(false);
     };

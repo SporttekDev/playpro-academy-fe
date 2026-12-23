@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Cookies from 'js-cookie'
 import { toast } from 'sonner'
+import { apiRequest, getErrorMessage } from '@/lib/api'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -155,26 +156,10 @@ function AttendanceReportFormContent() {
             const sessionKey = JSON.parse(sessionString)
             const basePath = getBasePath(sessionKey.role)
 
-            const token = Cookies.get('token')
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report/${id}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/json',
-                    },
-                }
-            )
-            if (!response.ok) {
-                const body = await response.text()
-                console.error('Fetch report error:', response.status, body)
-                throw new Error(`Failed to fetch report (${response.status})`)
-            }
-
-            const { data } = await response.json()
+            const { data } = await apiRequest<AttendanceReport>(`/${basePath}/attendance-report/${id}`)
             const reportData = {
                 ...data,
-                attendance: 1
+                attendance: true
             }
             setReport(reportData)
             setDefaultReport(reportData)
@@ -182,7 +167,7 @@ function AttendanceReportFormContent() {
             setSubmittedAtInput('')
         } catch (error) {
             console.error('Error : ', error)
-            toast.error('Error fetching report')
+            toast.error(getErrorMessage(error, 'Error fetching report'))
         } finally {
             setIsLoading(false)
         }
@@ -195,21 +180,17 @@ function AttendanceReportFormContent() {
     useEffect(() => {
         const fetchCoaches = async () => {
             try {
-                const token = Cookies.get('token')
-                const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/admin/schedule/${report?.schedule_id}/coaches`,
-                    { headers: { Authorization: `Bearer ${token}` } }
+                const { data } = await apiRequest<{ coach: { id: number; name: string } }[]>(
+                    `/admin/schedule/${report?.schedule_id}/coaches`
                 )
-                if (!response.ok) throw new Error('Failed to fetch coaches')
-                const { data } = await response.json()
-                const coachList = data.map((cs: { coach: { id: number; name: string } }) => ({
+                const coachList = data.map((cs) => ({
                     id: cs.coach.id,
                     name: cs.coach.name,
                 }))
                 setCoaches(coachList)
             } catch (error) {
                 console.error(error)
-                toast.error('Error fetching coaches')
+                toast.error(getErrorMessage(error, 'Error fetching coaches'))
             }
         }
 
@@ -278,7 +259,6 @@ function AttendanceReportFormContent() {
         }
 
         try {
-            const token = Cookies.get('token')
             const basePath = getBasePath(session?.role)
 
             const payload = {
@@ -290,29 +270,16 @@ function AttendanceReportFormContent() {
                 overall: report?.overall,
                 ...(canSetSubmittedAt && submittedAtInput ? { submitted_at: submittedAtInput } : {}),
             }
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report/${id}`,
-                {
-                    method: 'PUT',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                    },
-                    body: JSON.stringify(payload),
-                }
-            )
-            if (!response.ok) {
-                const body = await response.text()
-                console.error('Update report error:', response.status, body)
-                throw new Error(`Failed to update report (${response.status})`)
-            }
+            await apiRequest(`/${basePath}/attendance-report/${id}`, {
+                method: 'PUT',
+                body: payload,
+            })
 
             await fetchReport(String(id))
             toast.success('Report updated successfully')
         } catch (error) {
             console.error('Error : ', error)
-            toast.error('Error updating report')
+            toast.error(getErrorMessage(error, 'Error updating report'))
         }
     }
 
