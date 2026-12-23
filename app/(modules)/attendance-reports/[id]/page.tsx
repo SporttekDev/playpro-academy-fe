@@ -97,6 +97,8 @@ const MAX_CHARS = 650
 
 const getBasePath = (role?: string) => (role === 'coach' ? 'coach' : 'admin')
 
+const isAdminRole = (role?: string) => role === 'admin' || role === 'superadmin'
+
 const toLocalInputValue = (d: Date) => {
     const p = (n: number) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
@@ -211,7 +213,7 @@ function AttendanceReportFormContent() {
             }
         }
 
-        if (session?.role === 'admin' && report?.schedule_id) {
+        if (isAdminRole(session?.role) && report?.schedule_id) {
             fetchCoaches()
         }
     }, [session, report?.schedule_id])
@@ -268,7 +270,7 @@ function AttendanceReportFormContent() {
             return
         }
 
-        const canSetSubmittedAt = session?.role === 'admin' && !report?.submitted_at
+        const canSetSubmittedAt = isAdminRole(session?.role) && !report?.submitted_at
 
         if (canSetSubmittedAt && submittedAtInput && new Date(submittedAtInput) > new Date()) {
             toast.error('Waktu submit tidak boleh di masa depan.')
@@ -334,7 +336,7 @@ function AttendanceReportFormContent() {
     const isPresent = Boolean(report.attendance)
 
     const isFilledByOtherCoach =
-        session?.role !== 'admin' &&
+        !isAdminRole(session?.role) &&
         report.coach_id !== null &&
         Boolean(report.motorik || report.locomotor || report.body_control) &&
         session?.coach?.id !== report.coach_id
@@ -489,7 +491,7 @@ function AttendanceReportFormContent() {
                             <CardContent>
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                     {/* Coach — admin only */}
-                                    {session?.role === 'admin' ? (
+                                    {isAdminRole(session?.role) ? (
                                         <div className="lg:col-span-2 space-y-1">
                                             <Label htmlFor="coach">Coach</Label>
                                             <Select
@@ -685,7 +687,7 @@ function AttendanceReportFormContent() {
                                     </div>
 
                                     {/* Submitted At — admin only, hanya saat belum pernah disubmit */}
-                                    {session?.role === 'admin' && !report.submitted_at && (
+                                    {isAdminRole(session?.role) && !report.submitted_at && (
                                         <div className="space-y-1 lg:col-span-1">
                                             <Label htmlFor="submitted_at">Submitted At (optional)</Label>
                                             <Input
