@@ -118,6 +118,7 @@ function AttendanceReportFormContent() {
     const [coaches, setCoaches] = useState<{ id: number; name: string }[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [submittedAtInput, setSubmittedAtInput] = useState('')
+    const [submittedAtReason, setSubmittedAtReason] = useState('')
 
     const motorikRef = useRef<HTMLTextAreaElement | null>(null)
     const locomotorRef = useRef<HTMLTextAreaElement | null>(null)
@@ -165,6 +166,7 @@ function AttendanceReportFormContent() {
             setDefaultReport(reportData)
             setSession(sessionKey)
             setSubmittedAtInput('')
+            setSubmittedAtReason('')
         } catch (error) {
             console.error('Error : ', error)
             toast.error(getErrorMessage(error, 'Error fetching report'))
@@ -251,10 +253,15 @@ function AttendanceReportFormContent() {
             return
         }
 
-        const canSetSubmittedAt = isAdminRole(session?.role) && !report?.submitted_at
+        const canSetSubmittedAt = isAdminRole(session?.role)
 
         if (canSetSubmittedAt && submittedAtInput && new Date(submittedAtInput) > new Date()) {
             toast.error('Waktu submit tidak boleh di masa depan.')
+            return
+        }
+
+        if (canSetSubmittedAt && submittedAtInput && !submittedAtReason.trim()) {
+            toast.error('Alasan wajib diisi saat mengubah waktu submit.')
             return
         }
 
@@ -268,7 +275,9 @@ function AttendanceReportFormContent() {
                 body_control: report?.body_control?.trim() || null,
                 attendance: Boolean(report?.attendance),
                 overall: report?.overall,
-                ...(canSetSubmittedAt && submittedAtInput ? { submitted_at: submittedAtInput } : {}),
+                ...(canSetSubmittedAt && submittedAtInput
+                    ? { submitted_at: submittedAtInput, submitted_at_reason: submittedAtReason.trim() }
+                    : {}),
             }
             await apiRequest(`/${basePath}/attendance-report/${id}`, {
                 method: 'PUT',
@@ -286,6 +295,7 @@ function AttendanceReportFormContent() {
     const handleReset = () => {
         setReport(defaultReport)
         setSubmittedAtInput('')
+        setSubmittedAtReason('')
         toast.info('Changes reverted to last saved state')
     }
 
@@ -653,22 +663,44 @@ function AttendanceReportFormContent() {
                                         </p>
                                     </div>
 
-                                    {/* Submitted At — admin only, hanya saat belum pernah disubmit */}
-                                    {isAdminRole(session?.role) && !report.submitted_at && (
-                                        <div className="space-y-1 lg:col-span-1">
-                                            <Label htmlFor="submitted_at">Submitted At (optional)</Label>
-                                            <Input
-                                                id="submitted_at"
-                                                type="datetime-local"
-                                                value={submittedAtInput}
-                                                max={toLocalInputValue(new Date())}
-                                                onChange={(e) => setSubmittedAtInput(e.target.value)}
-                                            />
-                                            <p className="text-xs text-muted-foreground">
-                                                Leave empty to use the current time (WIB). Can only be set when the report is first
-                                                submitted, and cannot be in the future.
-                                            </p>
-                                        </div>
+                                    {/* Submitted At — admin only, alasan wajib bila waktu diisi (tercatat di audit log payroll) */}
+                                    {isAdminRole(session?.role) && (
+                                        <>
+                                            <div className="space-y-1 lg:col-span-1">
+                                                <Label htmlFor="submitted_at">Submitted At (optional)</Label>
+                                                <Input
+                                                    id="submitted_at"
+                                                    type="datetime-local"
+                                                    value={submittedAtInput}
+                                                    max={toLocalInputValue(new Date())}
+                                                    onChange={(e) => setSubmittedAtInput(e.target.value)}
+                                                />
+                                                <p className="text-xs text-muted-foreground">
+                                                    {report.submitted_at
+                                                        ? 'Leave empty to keep the recorded time.'
+                                                        : 'Leave empty to use the current time (WIB).'}{' '}
+                                                    Cannot be in the future, or changed once payroll is final.
+                                                </p>
+                                            </div>
+                                            <div className="space-y-1 lg:col-span-1">
+                                                <Label htmlFor="submitted_at_reason">
+                                                    Reason{submittedAtInput && (
+                                                        <span className="text-red-500 ml-1">*</span>
+                                                    )}
+                                                </Label>
+                                                <Input
+                                                    id="submitted_at_reason"
+                                                    value={submittedAtReason}
+                                                    maxLength={255}
+                                                    disabled={!submittedAtInput}
+                                                    placeholder="e.g. Coach was sick, report sent via WhatsApp"
+                                                    onChange={(e) => setSubmittedAtReason(e.target.value)}
+                                                />
+                                                <p className="text-xs text-muted-foreground">
+                                                    Required when setting the submit time manually.
+                                                </p>
+                                            </div>
+                                        </>
                                     )}
                                 </div>
 
