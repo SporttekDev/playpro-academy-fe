@@ -335,10 +335,10 @@ function AttendanceReportFormContent() {
 
     const isPresent = Boolean(report.attendance)
 
+    // Sama dengan backend (coachMayEdit): laporan terkunci begitu coach_id milik coach lain.
     const isFilledByOtherCoach =
         !isAdminRole(session?.role) &&
         report.coach_id !== null &&
-        Boolean(report.motorik || report.locomotor || report.body_control) &&
         session?.coach?.id !== report.coach_id
 
     const ageOrBirth = (bd?: string) => {
