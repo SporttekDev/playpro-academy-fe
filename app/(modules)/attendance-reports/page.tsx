@@ -41,9 +41,8 @@ interface AttendanceReport {
     coach_id: string;
     play_kid_id: string;
     attendance: boolean;
-    motorik: string;
-    locomotor: string;
-    body_control: string;
+    // Isi catatan tidak dikirim di daftar, hanya penanda apakah sudah terisi.
+    has_notes: boolean;
     overall: number;
     submitted_at: string | null;
     schedule: Schedule;
@@ -140,7 +139,7 @@ function isReportPending(r: AttendanceReport): boolean {
     if (r.submitted_at) return false;
 
     const hasLegacyContent =
-        Boolean(r.motorik || r.locomotor || r.body_control) ||
+        r.has_notes ||
         (!r.attendance && Boolean(r.coach_id));
 
     return !hasLegacyContent;
