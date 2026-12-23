@@ -124,6 +124,12 @@ const MONTHS = [
     { value: '12', label: 'December' },
 ];
 
+// TODO(import-laporan): tombol Template & Import Data disembunyikan sementara.
+// Import belum mengurangi kuota jadwal dan sesi membership anak untuk laporan baru
+// (aturan untuk data historis belum diputuskan). Ubah ke true setelah backend
+// PlayKidReportImport diperbaiki.
+const IMPORT_ENABLED = false;
+
 const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 5 }, (_, i) => ({
     value: String(currentYear - i),
@@ -574,7 +580,8 @@ function AttendanceReportsContent() {
                         <TooltipContent>Refresh Data</TooltipContent>
                     </Tooltip>
 
-                    {!isCoach && (
+                    {/* TODO(import-laporan): lihat IMPORT_ENABLED di atas file */}
+                    {!isCoach && IMPORT_ENABLED && (
                         <>
                             <Tooltip>
                                 <TooltipTrigger asChild>
