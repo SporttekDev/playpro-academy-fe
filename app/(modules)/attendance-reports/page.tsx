@@ -11,9 +11,11 @@ import {
     IconUpload,
     IconReload,
     IconAlertTriangle,
+    IconClockExclamation,
 } from '@tabler/icons-react';
 import Cookies from 'js-cookie';
 import { toast } from 'sonner';
+import { apiRequest, getErrorMessage } from '@/lib/api';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import {
@@ -39,9 +41,8 @@ interface AttendanceReport {
     coach_id: string;
     play_kid_id: string;
     attendance: boolean;
-    motorik: string;
-    locomotor: string;
-    body_control: string;
+    // Isi catatan tidak dikirim di daftar, hanya penanda apakah sudah terisi.
+    has_notes: boolean;
     overall: number;
     submitted_at: string | null;
     schedule: Schedule;
@@ -123,6 +124,12 @@ const MONTHS = [
     { value: '12', label: 'December' },
 ];
 
+// TODO(import-laporan): tombol Template & Import Data disembunyikan sementara.
+// Import belum mengurangi kuota jadwal dan sesi membership anak untuk laporan baru
+// (aturan untuk data historis belum diputuskan). Ubah ke true setelah backend
+// PlayKidReportImport diperbaiki.
+const IMPORT_ENABLED = false;
+
 const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 5 }, (_, i) => ({
     value: String(currentYear - i),
@@ -138,7 +145,7 @@ function isReportPending(r: AttendanceReport): boolean {
     if (r.submitted_at) return false;
 
     const hasLegacyContent =
-        Boolean(r.motorik || r.locomotor || r.body_control) ||
+        r.has_notes ||
         (!r.attendance && Boolean(r.coach_id));
 
     return !hasLegacyContent;
@@ -158,16 +165,31 @@ function isOverdue(r: AttendanceReport): boolean {
     return isReportPending(r) && isScheduleOver(r);
 }
 
+/**
+ * Sudah submit tapi lewat dari hari jadwal (tanggal WIB) -> ditandai kuning.
+ * Sama dengan aturan payroll: submitted_at harus di hari yang sama dengan jadwal.
+ */
+function isLate(r: AttendanceReport): boolean {
+    if (!r.submitted_at || !r.schedule?.date) return false;
+    const submittedDate = new Date(r.submitted_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    return submittedDate > r.schedule.date.slice(0, 10);
+}
+
 function scheduleSortKey(r: AttendanceReport): string {
     return `${r.schedule?.date?.slice(0, 10) ?? ''} ${r.schedule?.start_time ?? ''}`;
 }
 
-/** Overdue paling atas, sisanya tanggal terbaru dulu. */
+/** Urutan: belum submit, lalu terlambat, sisanya tanggal terbaru dulu. */
+function statusRank(r: AttendanceReport): number {
+    if (isOverdue(r)) return 0;
+    if (isLate(r)) return 1;
+    return 2;
+}
+
 function sortReports(data: AttendanceReport[]): AttendanceReport[] {
     return [...data].sort((a, b) => {
-        const aOver = isOverdue(a) ? 0 : 1;
-        const bOver = isOverdue(b) ? 0 : 1;
-        if (aOver !== bOver) return aOver - bOver;
+        const rankDiff = statusRank(a) - statusRank(b);
+        if (rankDiff !== 0) return rankDiff;
         return scheduleSortKey(b).localeCompare(scheduleSortKey(a));
     });
 }
@@ -185,7 +207,7 @@ function AttendanceReportsContent() {
     const [selectedBranch, setSelectedBranch] = useState<string>(
         searchParams.get('branch') ?? 'all'
     );
-    const [onlyOverdue, setOnlyOverdue] = useState<boolean>(false);
+    const [statusFilter, setStatusFilter] = useState<'all' | 'overdue' | 'late'>('all');
 
     const [session, setSession] = useState<Session | null | 'loading'>('loading');
     const [attendanceReports, setAttendanceReports] = useState<AttendanceReport[]>([]);
@@ -204,10 +226,16 @@ function AttendanceReportsContent() {
         [attendanceReports]
     );
 
-    const visibleReports = useMemo(
-        () => (onlyOverdue ? attendanceReports.filter(isOverdue) : attendanceReports),
-        [attendanceReports, onlyOverdue]
+    const lateCount = useMemo(
+        () => attendanceReports.filter(isLate).length,
+        [attendanceReports]
     );
+
+    const visibleReports = useMemo(() => {
+        if (statusFilter === 'overdue') return attendanceReports.filter(isOverdue);
+        if (statusFilter === 'late') return attendanceReports.filter(isLate);
+        return attendanceReports;
+    }, [attendanceReports, statusFilter]);
 
     useEffect(() => {
         const sessionString = Cookies.get('session_key');
@@ -233,15 +261,7 @@ function AttendanceReportsContent() {
 
     const fetchBranches = useCallback(async () => {
         try {
-            const token = Cookies.get('token');
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/branch`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: 'application/json',
-                },
-            });
-            if (!response.ok) return;
-            const { data } = await response.json();
+            const { data } = await apiRequest<Branch[]>('/admin/branch');
             setBranches(data);
         } catch (error) {
             console.error(error);
@@ -253,35 +273,18 @@ function AttendanceReportsContent() {
 
         setIsLoading(true);
         try {
-            const token = Cookies.get('token');
-            const params = new URLSearchParams();
-            if (selectedMonth) params.append('month', selectedMonth);
-            if (selectedYear) params.append('year', selectedYear);
-            if (selectedBranch && selectedBranch !== 'all') params.append('branch_id', selectedBranch);
-
-            if (session !== null && session.role === 'coach' && session.coach?.id) {
-                params.append('coach_id', String(session.coach.id));
-            }
-
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report?${params.toString()}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/json',
-                    },
-                }
-            );
-            if (!response.ok) {
-                const body = await response.text();
-                console.error('Attendance report error:', response.status, body);
-                throw new Error(`Failed (${response.status})`);
-            }
-            const { data } = await response.json();
+            const { data } = await apiRequest<AttendanceReport[]>(`/${basePath}/attendance-report`, {
+                query: {
+                    month: selectedMonth,
+                    year: selectedYear,
+                    branch_id: selectedBranch !== 'all' ? selectedBranch : undefined,
+                    coach_id: session !== null && session.role === 'coach' ? session.coach?.id : undefined,
+                },
+            });
             setAttendanceReports(sortReports(data));
         } catch (error) {
             console.error(error);
-            toast.error('Error fetching attendance reports');
+            toast.error(getErrorMessage(error, 'Error fetching attendance reports'));
         }
         setIsLoading(false);
     }, [selectedMonth, selectedYear, selectedBranch, session, basePath]);
@@ -344,35 +347,25 @@ function AttendanceReportsContent() {
         }
         setImportLoading(true);
         try {
-            const token = Cookies.get('token');
             const formData = new FormData();
             formData.append('file', selectedFile);
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/admin/playkid-reports/import`,
-                {
-                    method: 'POST',
-                    headers: { Authorization: `Bearer ${token}` },
-                    body: formData,
-                }
+            const { data } = await apiRequest<ImportResult>('/admin/playkid-reports/import', {
+                method: 'POST',
+                body: formData,
+            });
+            setImportResult(data);
+            toast.success(
+                `Import successful: ${data.imported_count} new, ${data.updated_count} updated`
             );
-            const result = await response.json();
-            if (result.success) {
-                setImportResult(result.data);
-                toast.success(
-                    `Import successful: ${result.data.imported_count} new, ${result.data.updated_count} updated`
-                );
-                fetchAttendanceReports();
-                setTimeout(() => {
-                    setSelectedFile(null);
-                    setImportResult(null);
-                    setIsImportDialogOpen(false);
-                }, 3000);
-            } else {
-                toast.error(result.message || 'Import failed');
-            }
+            fetchAttendanceReports();
+            setTimeout(() => {
+                setSelectedFile(null);
+                setImportResult(null);
+                setIsImportDialogOpen(false);
+            }, 3000);
         } catch (error) {
             console.error(error);
-            toast.error('Error while importing file');
+            toast.error(getErrorMessage(error, 'Error while importing file'));
         }
         setImportLoading(false);
     };
@@ -412,6 +405,15 @@ function AttendanceReportsContent() {
             header: 'Reports',
             cell: ({ row }) => {
                 const r = row.original;
+
+                if (isLate(r)) {
+                    return (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                            <IconClockExclamation size={12} />
+                            Late by {r.coach?.user?.name ?? 'Unknown'}
+                        </span>
+                    );
+                }
 
                 if (!isReportPending(r)) {
                     return (
@@ -534,13 +536,13 @@ function AttendanceReportsContent() {
                         </Select>
                     )}
 
-                    {/* Filter: hanya yang belum submit */}
+                    {/* Filter status: klik lagi tombol yang aktif untuk kembali ke semua */}
                     <Button
                         type="button"
-                        variant={onlyOverdue ? 'default' : 'outline'}
-                        onClick={() => setOnlyOverdue((v) => !v)}
+                        variant={statusFilter === 'overdue' ? 'default' : 'outline'}
+                        onClick={() => setStatusFilter((v) => (v === 'overdue' ? 'all' : 'overdue'))}
                         className={`h-9 px-3 text-sm font-normal ${
-                            onlyOverdue
+                            statusFilter === 'overdue'
                                 ? 'bg-red-600 text-white hover:bg-red-700'
                                 : 'border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400'
                         }`}
@@ -548,6 +550,21 @@ function AttendanceReportsContent() {
                         <IconAlertTriangle size={16} />
                         <span className="ml-2">
                             Not Submitted{overdueCount > 0 ? ` (${overdueCount})` : ''}
+                        </span>
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={statusFilter === 'late' ? 'default' : 'outline'}
+                        onClick={() => setStatusFilter((v) => (v === 'late' ? 'all' : 'late'))}
+                        className={`h-9 px-3 text-sm font-normal ${
+                            statusFilter === 'late'
+                                ? 'bg-amber-500 text-white hover:bg-amber-600'
+                                : 'border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-800 dark:hover:text-amber-400'
+                        }`}
+                    >
+                        <IconClockExclamation size={16} />
+                        <span className="ml-2">
+                            Late{lateCount > 0 ? ` (${lateCount})` : ''}
                         </span>
                     </Button>
                 </div>
@@ -563,7 +580,8 @@ function AttendanceReportsContent() {
                         <TooltipContent>Refresh Data</TooltipContent>
                     </Tooltip>
 
-                    {!isCoach && (
+                    {/* TODO(import-laporan): lihat IMPORT_ENABLED di atas file */}
+                    {!isCoach && IMPORT_ENABLED && (
                         <>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -683,7 +701,9 @@ function AttendanceReportsContent() {
                 getRowClassName={(r: AttendanceReport) =>
                     isOverdue(r)
                         ? 'bg-red-50/70 dark:bg-red-500/10 hover:bg-red-50 dark:hover:bg-red-500/10 shadow-[inset_4px_0_0_0_#ef4444]'
-                        : ''
+                        : isLate(r)
+                            ? 'bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-50 dark:hover:bg-amber-500/10 shadow-[inset_4px_0_0_0_#f59e0b]'
+                            : ''
                 }
             />
         </div>

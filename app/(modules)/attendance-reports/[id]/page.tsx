@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Cookies from 'js-cookie'
 import { toast } from 'sonner'
+import { apiRequest, getErrorMessage } from '@/lib/api'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -97,6 +98,8 @@ const MAX_CHARS = 650
 
 const getBasePath = (role?: string) => (role === 'coach' ? 'coach' : 'admin')
 
+const isAdminRole = (role?: string) => role === 'admin' || role === 'superadmin'
+
 const toLocalInputValue = (d: Date) => {
     const p = (n: number) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
@@ -115,6 +118,7 @@ function AttendanceReportFormContent() {
     const [coaches, setCoaches] = useState<{ id: number; name: string }[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [submittedAtInput, setSubmittedAtInput] = useState('')
+    const [submittedAtReason, setSubmittedAtReason] = useState('')
 
     const motorikRef = useRef<HTMLTextAreaElement | null>(null)
     const locomotorRef = useRef<HTMLTextAreaElement | null>(null)
@@ -153,34 +157,19 @@ function AttendanceReportFormContent() {
             const sessionKey = JSON.parse(sessionString)
             const basePath = getBasePath(sessionKey.role)
 
-            const token = Cookies.get('token')
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report/${id}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/json',
-                    },
-                }
-            )
-            if (!response.ok) {
-                const body = await response.text()
-                console.error('Fetch report error:', response.status, body)
-                throw new Error(`Failed to fetch report (${response.status})`)
-            }
-
-            const { data } = await response.json()
+            const { data } = await apiRequest<AttendanceReport>(`/${basePath}/attendance-report/${id}`)
             const reportData = {
                 ...data,
-                attendance: 1
+                attendance: true
             }
             setReport(reportData)
             setDefaultReport(reportData)
             setSession(sessionKey)
             setSubmittedAtInput('')
+            setSubmittedAtReason('')
         } catch (error) {
             console.error('Error : ', error)
-            toast.error('Error fetching report')
+            toast.error(getErrorMessage(error, 'Error fetching report'))
         } finally {
             setIsLoading(false)
         }
@@ -193,25 +182,21 @@ function AttendanceReportFormContent() {
     useEffect(() => {
         const fetchCoaches = async () => {
             try {
-                const token = Cookies.get('token')
-                const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/admin/schedule/${report?.schedule_id}/coaches`,
-                    { headers: { Authorization: `Bearer ${token}` } }
+                const { data } = await apiRequest<{ coach: { id: number; name: string } }[]>(
+                    `/admin/schedule/${report?.schedule_id}/coaches`
                 )
-                if (!response.ok) throw new Error('Failed to fetch coaches')
-                const { data } = await response.json()
-                const coachList = data.map((cs: { coach: { id: number; name: string } }) => ({
+                const coachList = data.map((cs) => ({
                     id: cs.coach.id,
                     name: cs.coach.name,
                 }))
                 setCoaches(coachList)
             } catch (error) {
                 console.error(error)
-                toast.error('Error fetching coaches')
+                toast.error(getErrorMessage(error, 'Error fetching coaches'))
             }
         }
 
-        if (session?.role === 'admin' && report?.schedule_id) {
+        if (isAdminRole(session?.role) && report?.schedule_id) {
             fetchCoaches()
         }
     }, [session, report?.schedule_id])
@@ -268,15 +253,19 @@ function AttendanceReportFormContent() {
             return
         }
 
-        const canSetSubmittedAt = session?.role === 'admin' && !report?.submitted_at
+        const canSetSubmittedAt = isAdminRole(session?.role)
 
         if (canSetSubmittedAt && submittedAtInput && new Date(submittedAtInput) > new Date()) {
             toast.error('Waktu submit tidak boleh di masa depan.')
             return
         }
 
+        if (canSetSubmittedAt && submittedAtInput && !submittedAtReason.trim()) {
+            toast.error('Alasan wajib diisi saat mengubah waktu submit.')
+            return
+        }
+
         try {
-            const token = Cookies.get('token')
             const basePath = getBasePath(session?.role)
 
             const payload = {
@@ -286,37 +275,27 @@ function AttendanceReportFormContent() {
                 body_control: report?.body_control?.trim() || null,
                 attendance: Boolean(report?.attendance),
                 overall: report?.overall,
-                ...(canSetSubmittedAt && submittedAtInput ? { submitted_at: submittedAtInput } : {}),
+                ...(canSetSubmittedAt && submittedAtInput
+                    ? { submitted_at: submittedAtInput, submitted_at_reason: submittedAtReason.trim() }
+                    : {}),
             }
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/${basePath}/attendance-report/${id}`,
-                {
-                    method: 'PUT',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                    },
-                    body: JSON.stringify(payload),
-                }
-            )
-            if (!response.ok) {
-                const body = await response.text()
-                console.error('Update report error:', response.status, body)
-                throw new Error(`Failed to update report (${response.status})`)
-            }
+            await apiRequest(`/${basePath}/attendance-report/${id}`, {
+                method: 'PUT',
+                body: payload,
+            })
 
             await fetchReport(String(id))
             toast.success('Report updated successfully')
         } catch (error) {
             console.error('Error : ', error)
-            toast.error('Error updating report')
+            toast.error(getErrorMessage(error, 'Error updating report'))
         }
     }
 
     const handleReset = () => {
         setReport(defaultReport)
         setSubmittedAtInput('')
+        setSubmittedAtReason('')
         toast.info('Changes reverted to last saved state')
     }
 
@@ -333,10 +312,10 @@ function AttendanceReportFormContent() {
 
     const isPresent = Boolean(report.attendance)
 
+    // Sama dengan backend (coachMayEdit): laporan terkunci begitu coach_id milik coach lain.
     const isFilledByOtherCoach =
-        session?.role !== 'admin' &&
+        !isAdminRole(session?.role) &&
         report.coach_id !== null &&
-        Boolean(report.motorik || report.locomotor || report.body_control) &&
         session?.coach?.id !== report.coach_id
 
     const ageOrBirth = (bd?: string) => {
@@ -489,7 +468,7 @@ function AttendanceReportFormContent() {
                             <CardContent>
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                     {/* Coach — admin only */}
-                                    {session?.role === 'admin' ? (
+                                    {isAdminRole(session?.role) ? (
                                         <div className="lg:col-span-2 space-y-1">
                                             <Label htmlFor="coach">Coach</Label>
                                             <Select
@@ -684,22 +663,44 @@ function AttendanceReportFormContent() {
                                         </p>
                                     </div>
 
-                                    {/* Submitted At — admin only, hanya saat belum pernah disubmit */}
-                                    {session?.role === 'admin' && !report.submitted_at && (
-                                        <div className="space-y-1 lg:col-span-1">
-                                            <Label htmlFor="submitted_at">Submitted At (optional)</Label>
-                                            <Input
-                                                id="submitted_at"
-                                                type="datetime-local"
-                                                value={submittedAtInput}
-                                                max={toLocalInputValue(new Date())}
-                                                onChange={(e) => setSubmittedAtInput(e.target.value)}
-                                            />
-                                            <p className="text-xs text-muted-foreground">
-                                                Leave empty to use the current time (WIB). Can only be set when the report is first
-                                                submitted, and cannot be in the future.
-                                            </p>
-                                        </div>
+                                    {/* Submitted At — admin only, alasan wajib bila waktu diisi (tercatat di audit log payroll) */}
+                                    {isAdminRole(session?.role) && (
+                                        <>
+                                            <div className="space-y-1 lg:col-span-1">
+                                                <Label htmlFor="submitted_at">Submitted At (optional)</Label>
+                                                <Input
+                                                    id="submitted_at"
+                                                    type="datetime-local"
+                                                    value={submittedAtInput}
+                                                    max={toLocalInputValue(new Date())}
+                                                    onChange={(e) => setSubmittedAtInput(e.target.value)}
+                                                />
+                                                <p className="text-xs text-muted-foreground">
+                                                    {report.submitted_at
+                                                        ? 'Leave empty to keep the recorded time.'
+                                                        : 'Leave empty to use the current time (WIB).'}{' '}
+                                                    Cannot be in the future, or changed once payroll is final.
+                                                </p>
+                                            </div>
+                                            <div className="space-y-1 lg:col-span-1">
+                                                <Label htmlFor="submitted_at_reason">
+                                                    Reason{submittedAtInput && (
+                                                        <span className="text-red-500 ml-1">*</span>
+                                                    )}
+                                                </Label>
+                                                <Input
+                                                    id="submitted_at_reason"
+                                                    value={submittedAtReason}
+                                                    maxLength={255}
+                                                    disabled={!submittedAtInput}
+                                                    placeholder="e.g. Coach was sick, report sent via WhatsApp"
+                                                    onChange={(e) => setSubmittedAtReason(e.target.value)}
+                                                />
+                                                <p className="text-xs text-muted-foreground">
+                                                    Required when setting the submit time manually.
+                                                </p>
+                                            </div>
+                                        </>
                                     )}
                                 </div>
 
